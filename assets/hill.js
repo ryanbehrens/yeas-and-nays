@@ -335,7 +335,8 @@
   $("#eList").addEventListener("click", e => { if (e.target.id === "eMore"){ renderEvery.all = true; renderEvery(); return; } const a = e.target.closest("[data-show]"); if (!a) return; e.preventDefault(); showCongress(+a.dataset.show); $("#congress").scrollIntoView({behavior: "smooth"}); });
 
   function drawAll(){ balance($("#chBalH"), "house"); balance($("#chBalS"), "senate"); size(); polar(); }
-  showCongress(NOW.n); setView(); gov(); renderLF(); renderLaws(); renderEvery(); drawAll();
+  // Open on the newest Congress: the members-elect one when there is one, otherwise the sitting one
+  showCongress((ELECT || NOW).n); setView(); gov(); renderLF(); renderLaws(); renderEvery(); drawAll();
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawAll, 150); });
   if (location.hash.startsWith("#c-")){ const n = +location.hash.slice(3); if (byN[n]){ showCongress(n); renderEvery.all = true; renderEvery(); const d = document.getElementById("c-" + n); if (d){ d.open = true; } } }
 })();
