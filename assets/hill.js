@@ -141,9 +141,9 @@
       if (S) return `<b>${esc(g.name)}</b><br>` + v.map(m => `<span style="color:${col(m[2])}">■</span> ${esc(m[0])} (${esc(m[1])})${m[3] ? ` · ${esc(m[3])}` : ""}`).join("<br>");
       const T = v.reduce((s, p) => s + p[2], 0);
       return `<b>${esc(g.name)}</b>: ${T} seat${T === 1 ? "" : "s"}<br>` + v.map(p => `<span style="color:${mcol(p[1])}">■</span> ${esc(p[0])}: ${p[2]}`).join("<br>")
-        + (M.newmaps && M.newmaps.includes(g.ab) ? `<br><span class="tsub">New districts for 2026; their boundaries aren't published in this data set yet.</span>` : ""); };
+        + (M.newmaps && M.newmaps.includes(g.ab) ? `<br><span class="tsub">New districts for 2026; their boundaries aren't published in this data set yet, so the state is shaded by its delegation.</span>` : ""); };
     svg.append("g").selectAll("path").data(G).join("path").attr("d", g => g.d)
-      .attr("class", g => g.state ? "stp" : "terr").attr("fill", g => !g.state ? null : S ? fillFor(g.ab) : "url(#p-none)")
+      .attr("class", g => g.state ? "stp" : "terr").attr("fill", g => !g.state ? null : S ? fillFor(g.ab) : M.newmaps && M.newmaps.includes(g.ab) && data[g.ab] ? stripes(defs, fam(g.ab)) : "url(#p-none)") // new 2026 maps: no district lines yet, so shade the state by its delegation
       .on("mousemove", (ev, g) => showTip(ev, tipFor(g))).on("mouseleave", hideTip)
       .on("click", (ev, g) => showTip(ev, tipFor(g)));
     if (!S){ // every House district, colored by the party of its member
@@ -196,7 +196,7 @@
       : `Members seated when the Congress began (Voteview); borders as of ${fmt(c.start)}.`;
     if (!S) $("#mapNote").innerHTML += ` <a href="lines.html#state=NC&congress=${Math.min(n, 119)}">Explore any state's districts, and how they've been drawn, on The Lines →</a>`;
     if (!S) $("#mapNote").innerHTML += ` District boundaries: Lewis, DeVine, Pitcher and Martis, <i>Digital Boundary Definitions of United States Congressional Districts, 1789–2012</i> (UCLA), kept current through the 119th Congress. Early states that elected members statewide show as one shape; where districts sent several members, the color is the majority party (gray for a tie).`
-      + (M.newmaps ? ` ${M.newmaps.join(", ")} used new districts in 2026 that aren't published in that data set yet, so they show hatched; hover them for their results.` : "");
+      + (M.newmaps ? ` ${M.newmaps.join(", ")} used new districts in 2026 that aren't published in that data set yet, so each is shaded by its delegation's party split; hover them for their results.` : "");
   }
   $("#cNow").addEventListener("click", () => showCongress(NOW.n));
   $("#cElect") && $("#cElect").addEventListener("click", () => showCongress(ELECT.n));
