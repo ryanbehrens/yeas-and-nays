@@ -4890,12 +4890,12 @@
    {
     "p": "Democratic",
     "g": "D",
-    "n": 257
+    "n": 260
    },
    {
     "p": "Republican",
     "g": "R",
-    "n": 172
+    "n": 175
    }
   ],
   "senate": [
@@ -4922,35 +4922,34 @@
    "note": "Elected November 3, 2026; sworn in January 3, 2027. Democrats flipped the House and nine Republican-held Senate seats (Alaska, Iowa, Kansas, Maine, Mississippi, North Carolina, Ohio, South Carolina, Texas). The Senate's 56-seat Democratic majority counts independents Bernie Sanders and Angus King, who caucus with Democrats and were not up in 2026."
   },
   "elect": {
-   "as_of": "2026-11-20",
-   "house_uncalled": [
-    {
-     "race": "Louisiana 5th",
-     "status": "Runoff December 12"
-    },
-    {
-     "race": "Louisiana 6th",
-     "status": "Runoff December 12"
-    },
-    {
-     "race": "Minnesota 1st",
-     "status": "Jake Johnson (D) leads Rep. Brad Finstad (R) by about 320 votes; recount likely"
-    },
-    {
-     "race": "North Carolina 5th",
-     "status": "Chuck Hubbard (D) leads Rep. Virginia Foxx (R) by about 330 votes; Foxx requested a recount; state certifies November 24"
-    },
-    {
-     "race": "North Carolina 10th",
-     "status": "Rep. Pat Harrigan (R) leads Ashley Bell (D) by about 2,500 votes; Bell requested a recount; state certifies November 24"
-    },
-    {
-     "race": "Tennessee 4th",
-     "status": "Victoria Broderick (D) leads Rep. Scott DesJarlais (R) by about 300 votes; DesJarlais conceded, not yet called by AP"
-    }
-   ],
+   "as_of": "2026-12-12",
+   "house_uncalled": [],
    "senate_uncalled": [],
    "sources": [
+    [
+     "ABC News / AP, Republicans win both Louisiana runoffs in the final 2026 House races (Dec. 12, 2026)",
+     "https://abcnews.com/Politics/republicans-win-2-runoffs-louisiana-final-2026-house/story?id=138880603"
+    ],
+    [
+     "KSAT / AP, Louisiana decides the final two midterm House seats (Dec. 2026)",
+     "https://www.ksat.com/news/politics/2026/12/11/louisiana-decides-final-2-midterm-house-seats-in-saturday-runoffs/"
+    ],
+    [
+     "FOX 9, Jake Johnson wins Minnesota's 1st District after the recount (Dec. 3, 2026)",
+     "https://www.fox9.com/news/jake-johnson-congressional-district-1-recount"
+    ],
+    [
+     "FOX 17, Victoria Broderick wins Tennessee's 4th District, per AP (Nov. 24, 2026)",
+     "https://fox17.com/news/election/victoria-broderick-officially-wins-tennessees-4th-congressional-district-per-ap"
+    ],
+    [
+     "WRAL, Virginia Foxx concedes North Carolina's 5th District (Nov. 22, 2026)",
+     "https://www.wral.com/news/nccapitol/virginia-foxx-concedes-november-2026/"
+    ],
+    [
+     "NC Political News, Ashley Bell concedes North Carolina's 10th District (Nov. 23, 2026)",
+     "https://ncpoliticalnews.com/news/bell-concedes-north-carolina-10th-district-after-recount/"
+    ],
     [
      "PBS NewsHour / AP, Begich wins Alaska's House seat (Nov. 18, 2026)",
      "https://www.pbs.org/newshour/politics/republican-rep-nick-begich-wins-reelection-for-alaska-house-seat"
