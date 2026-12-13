@@ -54,7 +54,7 @@
     if (V.view === "map" && window.HILLMAP) drawMap(n);
     const E = c.elect;
     $("#cTitle").textContent = E ? `The ${ord(n)} Congress (members-elect)` : `The ${ord(n)} Congress`;
-    $("#cSub").textContent = E ? `Elected ${fmt(String(+c.start.slice(0,4) - 1) + "-11-03")}; takes office ${fmt(c.start)}. Results as of ${fmt(E.as_of)}; races not yet called are shown as open seats.`
+    $("#cSub").textContent = E ? `Elected ${fmt(String(+c.start.slice(0,4) - 1) + "-11-03")}; takes office ${fmt(c.start)}. Results as of ${fmt(E.as_of)}; ${(E.house_uncalled || []).length + (E.senate_uncalled || []).length ? "races not yet called are shown as open seats." : "every race has been called (not yet certified)."}`
       : n === NOW.n ? `${fmt(c.start)} to today${ELECT ? `, in its lame-duck session until the ${ord(ELECT.n)} Congress is sworn in on ${fmt(c.end)}` : ""}` : `${fmt(c.start)} to ${fmt(c.end)}`;
     const hP = withUncalled(c, "house"), sP = withUncalled(c, "senate");
     hemi($("#hemiH"), hP); hemi($("#hemiS"), sP);
@@ -192,7 +192,7 @@
       const T = v.reduce((s, p) => s + p[2], 0);
       return `<div><span class="ab">${ab}</span><span class="bar">${v.map(p => `<i style="flex:${p[2]};background:${col(p[1])}"></i>`).join("")}</span><span class="ct">${T}: ${v.map(p => `${p[1] === "U" ? "?" : p[1] === "O" ? "Oth" : p[1]} ${p[2]}`).join(", ")}</span></div>`; }).join("") + `</div>`;
     $("#mapNote").innerHTML = c.elect
-      ? `Not certified; states still counting are striped gray for the races not yet called. Sources: ${HILLMAP.sources_120.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}`
+      ? `Not certified${(c.elect.house_uncalled || []).length + (c.elect.senate_uncalled || []).length ? "; states still counting are striped gray for the races not yet called" : "; every race has been called"}. Sources: ${HILLMAP.sources_120.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}`
       : `Members seated when the Congress began (Voteview); borders as of ${fmt(c.start)}.`;
     if (!S) $("#mapNote").innerHTML += ` <a href="lines.html#state=NC&congress=${Math.min(n, 119)}">Explore any state's districts, and how they've been drawn, on The Lines →</a>`;
     if (!S) $("#mapNote").innerHTML += ` District boundaries: Lewis, DeVine, Pitcher and Martis, <i>Digital Boundary Definitions of United States Congressional Districts, 1789–2012</i> (UCLA), kept current through the 119th Congress. Early states that elected members statewide show as one shape; where districts sent several members, the color is the majority party (gray for a tie).`
@@ -203,12 +203,12 @@
 
   /* ---------- members-elect: uncalled races and sources ---------- */
   function electDetail(c){
-    const E = c.elect, rows = [["House", E.house_uncalled || []], ["Senate", E.senate_uncalled || []]];
+    const E = c.elect, rows = [["House", E.house_uncalled || []], ["Senate", E.senate_uncalled || []]], open = rows.some(([, rs]) => rs.length);
     const list = rows.map(([ch, rs]) => `<p style="margin:0"><b>${ch}: ${rs.length ? `${rs.length} race${rs.length === 1 ? "" : "s"} not yet called` : "every race called"}</b></p>`
       + (rs.length ? `<ul class="uncalled">${rs.map(r => `<li><b>${esc(r.race)}</b>: ${esc(r.status)}</li>`).join("")}</ul>` : "")).join("");
     const src = (E.sources || []).map(([t, u]) => `<a href="${esc(u)}" rel="noopener" target="_blank">${esc(t)}</a>`).join(" · ");
-    return `<div class="elect-detail" style="grid-column:1/-1"><h3 class="sub3" style="margin-top:0">Still being counted (as of ${fmt(E.as_of)})</h3>${list}
-      <p class="note" style="margin:6px 0 0">Seat counts are races called by news organizations (including the Associated Press) as reported on this date; they are not certified results and will change as the last races are decided. Sources: ${src}</p></div>`;
+    return `<div class="elect-detail" style="grid-column:1/-1"><h3 class="sub3" style="margin-top:0">${open ? "Still being counted" : "Every race called"} (as of ${fmt(E.as_of)})</h3>${list}
+      <p class="note" style="margin:6px 0 0">Seat counts are races called by news organizations (including the Associated Press) as reported on this date; they are not certified results${open ? " and will change as the last races are decided" : ""}. Sources: ${src}</p></div>`;
   }
   if (ELECT){
     const b = $("#electBanner"), tot = ps => ps.reduce((s, p) => s + p.n, 0), fam = (ps, g) => ps.filter(p => p.g === g).reduce((s, p) => s + p.n, 0);
