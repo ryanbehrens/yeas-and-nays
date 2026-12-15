@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1311">
+<title>Ask the Ledger | Yeas and Nays</title>
+<meta name="description" content="Ask a plain-English question about U.S. debt, deficits, presidents, Congress, elections, the minimum wage or landmark laws, and get an answer drawn from the Ledger's own data, with sources.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="assets/yeas-nays-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Merriweather:ital,wght@0,900;1,700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.ask form{display:flex;gap:8px;flex-wrap:wrap}
+.ask input{flex:1 1 320px;font:inherit;font-size:15px;color:var(--ink);background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ask button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:10px 18px;font-weight:600}
+.ask button[disabled]{opacity:.6;cursor:wait}
+.ask .tries{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ask .tries button{background:var(--surface-2);color:var(--ink-2);font-weight:400;font-size:12.5px;padding:5px 10px;border-radius:999px}
+.ans{font-family:var(--serif);font-size:17px;line-height:1.55;margin:0}
+.ans.muted{color:var(--muted);font-family:var(--sans);font-size:14px}
+.srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <a class="logo" href="index.html" aria-label="Yeas and Nays home"><svg viewBox="0 0 151.35 115.44" aria-hidden="true"><g> <g> <path fill="#0d1235" d="M112.03,112.12c0,1.48-.82,2.53-1.78,2.98-1.33.63-2.61.36-3.76-.51l-23.81-17.99-3.8-2.71-59.08-.19c-10.54-.03-19.66-9.54-19.68-20l-.12-53.17C.23,9.92,8.36.99,18.95,0l112.94.04c4.56,0,8.87,2.14,12.15,4.99,4.74,4.13,7.24,9.88,7.25,16.15l.07,50.91c.02,11.51-8.66,21.35-20.33,21.69l-18.99.07v18.27Z"/> <path fill="#fff" d="M104.89,89.7l-.07,15.45-22.25-16.74c-.9-.68-1.78-1.52-3.03-1.52l-60.38-.03c-7.73-.69-13.53-7.24-13.39-15.03l.03-51.56c0-7.26,5.3-13.27,12.45-14.25h114.73c6.87.77,12.62,6.47,12.62,13.58v53.57c0,7.08-5.95,13.26-12.88,13.57l-24.98.18c-1.36,0-2.82,1.29-2.83,2.77Z"/> <g> <path fill="#21285b" d="M75.31,73.3c0,2.62-1.96,5.18-4.63,5.18l-54.02.03c-2.74,0-4.94-2.42-4.94-5.11V16.94c0-2.71,2.2-5.16,4.93-5.16l53.36-.04c2.83,0,5.26,2.09,5.26,5.01l.03,56.55Z"/> <polygon fill="#fff" points="23.09 46.07 28.62 40.22 38.42 50.07 58.14 27.51 63.88 33 38.82 61.8 23.09 46.07"/> </g> <g> <path fill="#bd2026" d="M141.82,73.51c0,2.76-2.27,5-4.86,5h-52.27c-2.35-.01-4.64-2.26-4.64-4.67V16.53c.01-2.57,2.39-4.75,4.85-4.75l51.6-.03c2.79,0,5.3,2.05,5.3,5v56.76Z"/> <polygon fill="#fff" points="128.22 56.95 122.66 62.57 110.91 50.79 99.2 62.56 93.54 56.93 103.54 46.88 105.17 45.06 97.75 37.53 93.63 33.31 95.65 31.2 99.2 27.62 101.4 29.91 110.92 39.55 117.92 32.44 122.57 27.66 128.21 33.31 119.34 42.25 116.58 45.14 128.22 56.95"/> </g> </g> </g> </svg><span class="wm">Yeas<em>and</em>Nays</span></a>
+    <nav class="sections" aria-label="Sections">
+      <a href="index.html">The Ledger</a>
+      <a href="presidents.html">Presidents</a>
+      <a href="hill.html">The Hill</a>
+      <a href="lines.html">The Lines</a>
+      <a href="bench.html">The Bench</a>
+      <span title="Coming soon: discussion and posts">The Floor <i>Soon</i></span>
+    </nav>
+  </header>
+  <nav class="crumbs"><a href="index.html">The Ledger</a> · Ask</nav>
+  <section class="hero" style="grid-template-columns:1fr;padding-bottom:6px">
+    <div><div class="eyebrow">Experimental</div><h1>Ask the Ledger</h1>
+    <p class="sum">Ask about the national debt, deficits, presidents, Congress, elections, the minimum wage or a landmark law or ruling. Answers come only from this site's data, with the records they used. It sticks to the record and won't tell you who was right.</p></div>
+  </section>
+
+  <section class="block ask" style="border-top:0">
+    <div class="card">
+      <form id="askForm">
+        <label for="q" class="note" style="flex-basis:100%;margin:0">Your question</label>
+        <input id="q" name="q" maxlength="300" autocomplete="off" placeholder="How much did the national debt grow during World War II?">
+        <button id="go" type="submit">Ask</button>
+      </form>
+      <div class="tries" aria-label="Example questions">
+        <button type="button">Who was president when Medicare became law?</button>
+        <button type="button">What was the federal minimum wage in 1990?</button>
+        <button type="button">Which party held the Senate in 2010?</button>
+        <button type="button">What was debt as a share of GDP in 1946?</button>
+      </div>
+    </div>
+    <div class="card" id="out" style="margin-top:12px" hidden aria-live="polite">
+      <p class="ans" id="ans"></p>
+      <div class="srcs" id="srcs"></div>
+    </div>
+    <p class="note">Answers are written by an AI model from the Ledger's data and can still be wrong. Check a figure against its source before you rely on it. <a href="evals.html">How it's tested</a>.</p>
+  </section>
+  <footer class="pagefoot"><span>Yeas and Nays · How America got here, one vote at a time.</span><span>Every figure and claim links to its source. Spot an error? It will be corrected.</span></footer>
+</div>
+<script>
+(function(){
+  var form=document.getElementById('askForm'), q=document.getElementById('q'), go=document.getElementById('go');
+  var out=document.getElementById('out'), ans=document.getElementById('ans'), srcs=document.getElementById('srcs');
+  var LABEL={econ:'Yearly figures',president:'President',congress:'Congress',election:'Election',wage:'Minimum wage',item:'Law or ruling'};
+  function show(text, muted, sources){
+    out.hidden=false; ans.textContent=text; ans.className='ans'+(muted?' muted':''); srcs.innerHTML='';
+    (sources||[]).forEach(function(s){
+      var p=s.split(':'), c=document.createElement('span'); c.className='chip';
+      c.textContent=(LABEL[p[0]]||'Source')+' · '+(p[1]||''); srcs.appendChild(c);
+    });
+  }
+  document.querySelectorAll('.tries button').forEach(function(b){
+    b.addEventListener('click',function(){ q.value=b.textContent; form.requestSubmit(); });
+  });
+  form.addEventListener('submit',function(e){
+    e.preventDefault(); var text=q.value.trim(); if(!text) return;
+    go.disabled=true; go.textContent='Looking it up…'; show('Checking the Ledger…', true);
+    fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text})})
+      .then(function(r){ return r.json().then(function(j){ return [r.status,j]; }); })
+      .then(function(x){
+        var s=x[0], j=x[1];
+        if(s===200) show(j.answer, j.declined, j.sources);
+        else if(s===503) show('Ask the Ledger isn\'t switched on yet. Check back soon.', true);
+        else show(j.message||'Something went wrong. Please try again.', true);
+      })
+      .catch(function(){ show('Could not reach the server. Please try again.', true); })
+      .then(function(){ go.disabled=false; go.textContent='Ask'; });
+  });
+})();
+</script>
+</body>
+</html>
