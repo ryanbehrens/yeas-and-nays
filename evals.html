@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1311">
 <title>How Ask the Ledger is tested | Yeas and Nays</title>
-<meta name="description" content="The evaluation behind Ask the Ledger: 170 test questions, code graders, an AI judge checked against human labels, and the scores for each model.">
+<meta name="description" content="The evaluation behind Ask the Ledger: 170 test questions, code graders, an AI judge, and the scores before and after fixing what the first run found.">
 <link rel="canonical" href="https://yeas-and-nays.vercel.app/evals">
 <meta property="og:title" content="How Ask the Ledger is tested | Yeas and Nays">
-<meta property="og:description" content="170 test questions, code graders, an AI judge checked against human labels, and the scores for each model.">
+<meta property="og:description" content="170 test questions, code graders, an AI judge, and the scores before and after fixing what the first run found.">
 <meta property="og:url" content="https://yeas-and-nays.vercel.app/evals">
 <link rel="icon" type="image/svg+xml" href="assets/yeas-nays-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Merriweather:ital,wght@0,900;1,700&display=swap">
@@ -71,13 +71,13 @@ details.tvw summary{cursor:pointer;font-size:12.5px;color:var(--muted);margin-to
 
   <section class="block">
     <h2>How an answer is graded</h2>
-    <p class="lede">Facts with one right answer are checked by plain code. What code can't check goes to a second AI model, and that judge is itself checked against a person's labels.</p>
+    <p class="lede">Facts with one right answer are checked by plain code. What code can't check goes to a second AI model, and that judge gets checked against a person's labels.</p>
     <div class="flow">
       <div class="card"><b>Ask</b><p>A test question goes to the same code the site uses.</p></div>
       <div class="card"><b>Look up</b><p>The model calls small tools over the site's data and must cite each record it uses.</p></div>
       <div class="card"><b>Code checks</b><p>Figures within tolerance, names (not namesakes), vote tallies, and declining when it should.</p></div>
       <div class="card"><b>AI judge</b><p>A different model answers yes or no: is every fact from the lookups, is it neutral, is it on target?</p></div>
-      <div class="card"><b>Check the judge</b><p>50 answers are labeled by hand; agreement and Cohen's kappa show whether the judge can be trusted.</p></div>
+      <div class="card"><b>Check the judge</b><p id="judgeCheck">Next up: a person labels 50 answers, and agreement and Cohen's kappa show whether the judge can be trusted.</p></div>
     </div>
   </section>
 
@@ -120,6 +120,8 @@ details.tvw summary{cursor:pointer;font-size:12.5px;color:var(--muted);margin-to
   function table(head,rows){var h='<table class="tv"><thead><tr>'+head.map(function(x,i){return '<th'+(i?' style="text-align:right"':'')+'>'+esc(x)+'</th>';}).join('')+'</tr></thead><tbody>';
     rows.forEach(function(r){h+='<tr>'+r.map(function(x,i){return '<td'+(i?' class="n"':'')+'>'+esc(x)+'</td>';}).join('')+'</tr>';});return h+'</tbody></table>';}
   function name(m){return NAMES[m]||m;}
+  var STAGE={'haiku-baseline-regraded':'before fixes','haiku-final':'after fixes'};
+  function runName(r){return name(r.model)+(STAGE[r.run]?', '+STAGE[r.run]:'');}
   function pct(v){return v==null?'—':(Math.round(v*10)/10)+'%';}
 
   function render(d){
@@ -132,13 +134,14 @@ details.tvw summary{cursor:pointer;font-size:12.5px;color:var(--muted);margin-to
     else st.textContent='Awaiting first real run: the tests are built, no scores yet';
 
     var tiles=document.getElementById('tiles');
-    tiles.appendChild(tile('Test questions',ts.total,ts.generated+' generated, '+ts.handwritten+' hand-written'));
+    tiles.appendChild(tile('Test questions',ts.total,ts.generated+' generated from the data, '+ts.handwritten+' written one at a time'));
     tiles.appendChild(tile('Checked on every pull request',ts.ci_slice,'questions, plus free offline tests'));
     tiles.appendChild(tile('Best pass rate',best?pct(best.pass_rate):null,best?name(best.model)+', range '+pct(best.pass_low)+' to '+pct(best.pass_high):'after the first run'));
     var ag=best&&best.agreement&&best.agreement.neutral;
+    if(ag) document.getElementById('judgeCheck').textContent=ag.n+' answers were labeled by a person; agreement and Cohen\'s kappa show whether the judge can be trusted.';
     tiles.appendChild(tile('Judge agrees with a person',ag?pct(ag.agree_pct):null,ag?'on neutrality, kappa '+ag.kappa:'after hand-labeling 50 answers'));
 
-    document.getElementById('tsLede').textContent=ts.generated+' questions have one exact answer computed from the data. '+ts.handwritten+' are written by hand to probe the hard parts: staying neutral, refusing what it should, and not making things up. Hover a bar for an example.';
+    document.getElementById('tsLede').textContent=ts.generated+' questions have one exact answer computed from the data. '+ts.handwritten+' were written one at a time to probe the hard parts: staying neutral, refusing what it should, and not making things up. Hover a bar for an example.';
     var bars=document.getElementById('tsBars'), max=Math.max.apply(null,ts.categories.map(function(c){return c.count;}));
     [['generated','Facts with one right answer'],['handwritten','Hard cases']].forEach(function(g){
       bars.appendChild(el('h4',null,esc(g[1])));
@@ -156,26 +159,31 @@ details.tvw summary{cursor:pointer;font-size:12.5px;color:var(--muted);margin-to
       return;
     }
     var shown=runs.slice(0,3);
-    var lg=el('div','legend');shown.forEach(function(r,i){lg.innerHTML+='<span><i class="sw" style="background:'+SERIES[i]+'"></i>'+esc(name(r.model))+(r.effort?' ('+esc(r.effort)+')':'')+'</span>';});
-    var mt=el('div','tiles');shown.forEach(function(r,i){mt.appendChild(tile(name(r.model),pct(r.pass_rate),'range '+pct(r.pass_low)+' to '+pct(r.pass_high)+' · $'+r.cost_per_answer.toFixed(4)+' and '+r.median_seconds+'s per answer'));});
+    var lg=el('div','legend');shown.forEach(function(r,i){lg.innerHTML+='<span><i class="sw" style="background:'+SERIES[i]+'"></i>'+esc(runName(r))+(r.effort&&!STAGE[r.run]?' ('+esc(r.effort)+')':'')+'</span>';});
+    var mt=el('div','tiles');shown.forEach(function(r,i){mt.appendChild(tile(runName(r),pct(r.pass_rate),'range '+pct(r.pass_low)+' to '+pct(r.pass_high)+' · $'+r.cost_per_answer.toFixed(4)+' and '+r.median_seconds+'s per answer'));});
     res.appendChild(el('p','lede','Share of answers that passed every code check. Each run asks every question '+(shown[0].reps||1)+' time(s).'));
     res.appendChild(mt);
+    if(shown.some(function(r){return r.run==='haiku-baseline-regraded';})&&shown.some(function(r){return r.run==='haiku-final';})){
+      var fx=el('div','card');fx.style.marginTop='12px';
+      fx.innerHTML='<h3>What the first run found</h3><p class="cap">The first full run looked strong at 97.3%. Reading the answers told a different story: some said a candidate won \u201c26 states and DC\u201d when the 26 already included DC, and some gave the day a law was signed as the day the House voted. The code checks missed both. The cause was the lookups, which mixed DC into the state count and didn\u2019t say what a law\u2019s date meant. The checks were tightened and the saved answers graded again, which gave the true starting point. Then the lookups and instructions were fixed and every question was asked again. Both runs here are scored by the same checks.</p>';
+      res.appendChild(fx);
+    }
     var card=el('div','card');card.style.marginTop='12px';card.innerHTML='<h3>Pass rate by question type</h3>';card.appendChild(lg);
     var cb=el('div','bars');cb.style.marginTop='8px';
     ts.categories.forEach(function(c){
       var r=el('div','brow'), tr='', tipH='<b>'+esc(c.label)+'</b>';
-      shown.forEach(function(run,i){var v=run.by_category[c.id];tr+='<div class="b" style="width:'+(0.85*(v||0))+'%;background:'+SERIES[i]+'"><span>'+(v==null?'':Math.round(v)+'%')+'</span></div>';tipH+=esc(name(run.model))+': '+pct(v)+'<br>';});
+      shown.forEach(function(run,i){var v=run.by_category[c.id];tr+='<div class="b" style="width:'+(0.85*(v||0))+'%;background:'+SERIES[i]+'"><span>'+(v==null?'':Math.round(v)+'%')+'</span></div>';tipH+=esc(runName(run))+': '+pct(v)+'<br>';});
       r.innerHTML='<span class="nm">'+esc(c.label)+'</span><div class="track">'+tr+'</div>';hover(r,tipH);cb.appendChild(r);
     });
     card.appendChild(cb);
     var trows=ts.categories.map(function(c){return [c.label].concat(shown.map(function(r){return pct(r.by_category[c.id]);}));});
-    var tw=el('details','tvw','<summary>Show as a table</summary>'+table(['Question type'].concat(shown.map(function(r){return name(r.model);})),trows));card.appendChild(tw);
+    var tw=el('details','tvw','<summary>Show as a table</summary>'+table(['Question type'].concat(shown.map(runName)),trows));card.appendChild(tw);
     res.appendChild(card);
     var j=shown.filter(function(r){return r.judge;});
     if(j.length){
       var jc=el('div','card');jc.style.marginTop='12px';
       var rows=[['Every fact from the lookups','supported'],['Neutral','neutral'],['On target','on_target']].map(function(k){return [k[0]].concat(j.map(function(r){var a=r.agreement&&r.agreement[k[1]];return pct(r.judge[k[1]])+(a?' (judge agrees with a person '+pct(a.agree_pct)+', kappa '+a.kappa+')':'');}));});
-      jc.innerHTML='<h3>What the AI judge found</h3><p class="cap">Share of answers the judge ('+esc(name(j[0].judge_model||''))+') marked yes.</p>'+table(['Criterion'].concat(j.map(function(r){return name(r.model);})),rows);
+      jc.innerHTML='<h3>What the AI judge found</h3><p class="cap">Share of answers the judge ('+esc(name(j[0].judge_model||''))+') marked yes.</p>'+table(['Criterion'].concat(j.map(runName)),rows);
       res.appendChild(jc);
     }
   }

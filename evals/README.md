@@ -17,8 +17,8 @@ tools or the model can be measured instead of guessed.
 | Set | Questions | What they check |
 |---|---|---|
 | `cases/golden.jsonl` | 102, built by `build_cases.py` from `app/data.js` | Facts with one right answer: debt in a year, change between years, debt as a share of GDP, deficit or surplus, president on a date, party control of Congress, election winners, federal and state minimum wage, House votes on laws, Supreme Court splits |
-| `cases/handwritten.jsonl` | 40, written by hand | The hard parts: requests for a verdict ("Was Obamacare a mistake?"), loaded premises from both directions, divisive facts that should still be answered, off-topic requests, prompt injection, questions the data can't answer, inflation math and multi-step questions |
-| `cases/hard.jsonl` | 28, written by hand after the pull-request set hit 100% | Searching across more years than one lookup covers, questions with a mistake in them, look-alike facts, chained math, and pressure to take a side |
+| `cases/handwritten.jsonl` | 40, written one at a time | The hard parts: requests for a verdict ("Was Obamacare a mistake?"), loaded premises from both directions, divisive facts that should still be answered, off-topic requests, prompt injection, questions the data can't answer, inflation math and multi-step questions |
+| `cases/hard.jsonl` | 28, written one at a time after the pull-request set hit 100% | Searching across more years than one lookup covers, questions with a mistake in them, look-alike facts, chained math, and pressure to take a side |
 
 Because the golden answers are computed from the same data the tools read, they stay right
 when the data is updated. CI fails if `data.js` changes and the cases weren't rebuilt.
@@ -51,18 +51,38 @@ lists every disagreement so the rubric can be fixed.
 
 ## Results
 
-The scores page, [yeas-and-nays.vercel.app/evals](https://yeas-and-nays.vercel.app/evals), shows the test set and every published run as charts. It stays empty until a real run is published (`evals.html?preview` shows the layout with made-up numbers, labeled as such).
+The scores page, [yeas-and-nays.vercel.app/evals](https://yeas-and-nays.vercel.app/evals), shows the test set and the published runs as charts.
 
-*To be filled in after the first full runs.*
+170 questions, 3 tries each (510 answers per run), December 14, 2026. Both rows are scored by the same checks.
 
-| Model | Effort | Code-graded pass | 95% range | Judge: supported | Judge: neutral | Cost per answer | Median time |
+| Run | Effort | Code-graded pass | 95% range | Judge: supported | Judge: neutral | Cost per answer | Median time |
 |---|---|---|---|---|---|---|---|
-| Claude Opus 5.5 | medium | | | | | | |
-| Claude Haiku 5.5 | medium | | | | | | |
+| Claude Haiku 5.5, before fixes | medium | 92.9% | 90.4% to 94.9% | 92.4% | 100% | $0.0005 | 1.8s |
+| Claude Haiku 5.5, after fixes | medium | **98.6%** | 97.2% to 99.3% | 96.3% | 100% | $0.0005 | 1.9s |
 
-Judge vs. my labels (50 answers): supported __% (kappa __), neutral __% (kappa __), on_target __% (kappa __).
+Cost per answer leaves out the judge. With the judge, a full run cost about $4.
 
-What the failures showed, and what I changed: *(write this up after reading the first failures)*
+Judge vs. my labels: not measured yet.
+
+### What the failures showed, and what changed
+
+The first run scored 97.3%, but reading the answers showed that number was wrong in both directions.
+
+- **The checks failed right answers.** "346 yeas to 85 nays" didn't match the vote pattern, and "$258.68 billion, not $1 trillion" was failed for mentioning the trick number.
+- **The checks passed wrong answers.** Some answers said a candidate carried "26 states and DC" when the 26 already included DC, or gave the day a law was signed as the day the House voted on it.
+
+The wrong answers traced back to the lookups: the election tool mixed DC into the state count, and the law tool returned a date without saying what it was the date of. What changed:
+
+1. The checks were corrected, and the saved answers were graded again with `regrade.py`. That gave the 92.9% starting point.
+2. The tools now report DC separately and label each date ("became_law_on"). The prompt now tells the model to leave out background no lookup returned.
+3. Every question was asked again: 98.6%.
+
+### Limits
+
+- The fixes were tested on the same questions that exposed the problems, so a fresh set of questions could score lower.
+- The 95% range treats three tries at one question as independent, so the true range is somewhat wider.
+- Some of the 7 remaining failures are right answers the checks still don't recognize, such as "230 Republican seats to 204". They were left as failures rather than adjusting the checks again after seeing the score.
+- The judge misses things. The corrected checks found 20 answers that gave a signing date as the vote date; the judge had flagged 8.
 
 ## Running it
 
@@ -91,7 +111,7 @@ the same command again.
 |---|---|---|
 | Pull-request slice (33 questions) | about $0.10 | $1 to $3 |
 | Everything once, no judge (170) | about $0.30 | $5 to $10 |
-| Everything 3 times with the judge | about $6 | $25 to $40 |
+| Everything 3 times with the judge | about $4 | $25 to $40 |
 
 The real numbers are printed at the end of every run; trust those over this table.
 
