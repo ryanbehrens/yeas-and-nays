@@ -158,6 +158,17 @@ class Graders(unittest.TestCase):
         self.assertFalse(grade(case, {"answer": "", "declined": False, "status": "max_tokens"})["pass"])
 
 
+class Publish(unittest.TestCase):
+    def test_scorecard_matches_the_cases(self):
+        import publish
+        ts = publish.test_set()
+        self.assertEqual(ts["total"], len(load_cases()))
+        self.assertEqual(sum(c["count"] for c in ts["categories"]), ts["total"])
+        self.assertTrue(all(c["label"] != c["id"] for c in ts["categories"]), "every category needs a label")
+        with open(os.path.join(ROOT, "evals", "scorecards", "index.json")) as f:
+            self.assertEqual(json.load(f)["test_set"]["total"], ts["total"], "run python evals/publish.py")
+
+
 class Stats(unittest.TestCase):
     def test_interval(self):
         lo, hi = interval(90, 100)

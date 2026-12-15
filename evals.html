@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1311">
+<title>How Ask the Ledger is tested | Yeas and Nays</title>
+<meta name="description" content="The evaluation behind Ask the Ledger: 142 test questions, code graders, an AI judge checked against human labels, and the scores for each model.">
+<link rel="canonical" href="https://yeas-and-nays.vercel.app/evals">
+<meta property="og:title" content="How Ask the Ledger is tested | Yeas and Nays">
+<meta property="og:description" content="142 test questions, code graders, an AI judge checked against human labels, and the scores for each model.">
+<meta property="og:url" content="https://yeas-and-nays.vercel.app/evals">
+<link rel="icon" type="image/svg+xml" href="assets/yeas-nays-icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Merriweather:ital,wght@0,900;1,700&display=swap">
+<link rel="stylesheet" href="assets/site.css">
+<style>
+.ev{--s1:#338ced;--s2:#e76624;--s3:#00a888;--bar:#3f9f75;--good:#0aac23;--warn:#d28e05}
+.ev .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.ev .tile .val{font-family:var(--display);font-size:30px;line-height:1.1}
+.ev .tile .val.na{color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:999px;padding:3px 10px;border:1px solid var(--line);color:var(--ink-2)}
+.pill::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.pill.live::before{background:var(--good)}
+.flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;counter-reset:step}
+.flow .card{counter-increment:step;position:relative;padding-top:30px}
+.flow .card::before{content:counter(step);position:absolute;top:10px;left:16px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.flow .card b{display:block;margin-bottom:4px}
+.flow .card p{margin:0;font-size:13px;color:var(--ink-2)}
+.bars{display:grid;gap:4px}
+.bars h4{margin:14px 0 4px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
+.brow{display:grid;grid-template-columns:minmax(120px,230px) 1fr;gap:10px;align-items:center;border-radius:6px;padding:2px 4px;cursor:default}
+.brow:hover,.brow:focus{background:var(--surface-2);outline:none}
+.brow .nm{font-size:13px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brow .track{display:grid;gap:2px}
+.brow .b{height:12px;border-radius:0 4px 4px 0;min-width:2px;display:flex;align-items:center}
+.brow .b span{font-family:var(--mono);font-size:11px;color:var(--ink);margin-left:calc(100% + 6px);white-space:nowrap}
+.legend .sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.tip{position:fixed;z-index:50;pointer-events:none;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;max-width:300px;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.tip b{display:block;margin-bottom:2px}
+.empty{border:1px dashed var(--line);border-radius:12px;padding:18px;color:var(--ink-2)}
+.empty ul{margin:8px 0 0;padding-left:18px;color:var(--muted);font-size:13px}
+table.tv{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.tv th,table.tv td{text-align:left;padding:5px 8px;border-top:1px solid var(--line)}
+table.tv td.n{font-family:var(--mono);text-align:right}
+details.tvw summary{cursor:pointer;font-size:12.5px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+<div class="wrap ev">
+  <header class="masthead">
+    <a class="logo" href="index.html" aria-label="Yeas and Nays home"><svg viewBox="0 0 151.35 115.44" aria-hidden="true"><g> <g> <path fill="#0d1235" d="M112.03,112.12c0,1.48-.82,2.53-1.78,2.98-1.33.63-2.61.36-3.76-.51l-23.81-17.99-3.8-2.71-59.08-.19c-10.54-.03-19.66-9.54-19.68-20l-.12-53.17C.23,9.92,8.36.99,18.95,0l112.94.04c4.56,0,8.87,2.14,12.15,4.99,4.74,4.13,7.24,9.88,7.25,16.15l.07,50.91c.02,11.51-8.66,21.35-20.33,21.69l-18.99.07v18.27Z"/> <path fill="#fff" d="M104.89,89.7l-.07,15.45-22.25-16.74c-.9-.68-1.78-1.52-3.03-1.52l-60.38-.03c-7.73-.69-13.53-7.24-13.39-15.03l.03-51.56c0-7.26,5.3-13.27,12.45-14.25h114.73c6.87.77,12.62,6.47,12.62,13.58v53.57c0,7.08-5.95,13.26-12.88,13.57l-24.98.18c-1.36,0-2.82,1.29-2.83,2.77Z"/> <g> <path fill="#21285b" d="M75.31,73.3c0,2.62-1.96,5.18-4.63,5.18l-54.02.03c-2.74,0-4.94-2.42-4.94-5.11V16.94c0-2.71,2.2-5.16,4.93-5.16l53.36-.04c2.83,0,5.26,2.09,5.26,5.01l.03,56.55Z"/> <polygon fill="#fff" points="23.09 46.07 28.62 40.22 38.42 50.07 58.14 27.51 63.88 33 38.82 61.8 23.09 46.07"/> </g> <g> <path fill="#bd2026" d="M141.82,73.51c0,2.76-2.27,5-4.86,5h-52.27c-2.35-.01-4.64-2.26-4.64-4.67V16.53c.01-2.57,2.39-4.75,4.85-4.75l51.6-.03c2.79,0,5.3,2.05,5.3,5v56.76Z"/> <polygon fill="#fff" points="128.22 56.95 122.66 62.57 110.91 50.79 99.2 62.56 93.54 56.93 103.54 46.88 105.17 45.06 97.75 37.53 93.63 33.31 95.65 31.2 99.2 27.62 101.4 29.91 110.92 39.55 117.92 32.44 122.57 27.66 128.21 33.31 119.34 42.25 116.58 45.14 128.22 56.95"/> </g> </g> </g> </svg><span class="wm">Yeas<em>and</em>Nays</span></a>
+    <nav class="sections" aria-label="Sections">
+      <a href="index.html">The Ledger</a>
+      <a href="presidents.html">Presidents</a>
+      <a href="hill.html">The Hill</a>
+      <a href="lines.html">The Lines</a>
+      <a href="bench.html">The Bench</a>
+      <span title="Coming soon: discussion and posts">The Floor <i>Soon</i></span>
+    </nav>
+  </header>
+  <nav class="crumbs"><a href="ask.html">Ask the Ledger</a> · How it's tested</nav>
+  <section class="hero" style="grid-template-columns:1fr;padding-bottom:6px">
+    <div><div class="eyebrow">LLM evaluation</div><h1>How Ask the Ledger is tested</h1>
+    <p class="sum">Ask the Ledger answers questions with an AI model that looks facts up in this site's data. A wrong number, a name from memory or a slanted word would be easy to miss, so every change is measured against a fixed set of test questions before it ships.</p>
+    <p style="margin:12px 0 0"><span class="pill" id="state">Awaiting first real run</span></p></div>
+  </section>
+
+  <section class="block" style="border-top:0">
+    <div class="tiles" id="tiles"></div>
+  </section>
+
+  <section class="block">
+    <h2>How an answer is graded</h2>
+    <p class="lede">Facts with one right answer are checked by plain code. What code can't check goes to a second AI model, and that judge is itself checked against a person's labels.</p>
+    <div class="flow">
+      <div class="card"><b>Ask</b><p>A test question goes to the same code the site uses.</p></div>
+      <div class="card"><b>Look up</b><p>The model calls small tools over the site's data and must cite each record it uses.</p></div>
+      <div class="card"><b>Code checks</b><p>Figures within tolerance, names (not namesakes), vote tallies, and declining when it should.</p></div>
+      <div class="card"><b>AI judge</b><p>A different model answers yes or no: is every fact from the lookups, is it neutral, is it on target?</p></div>
+      <div class="card"><b>Check the judge</b><p>50 answers are labeled by hand; agreement and Cohen's kappa show whether the judge can be trusted.</p></div>
+    </div>
+  </section>
+
+  <section class="block">
+    <h2>The test set</h2>
+    <p class="lede" id="tsLede"></p>
+    <div class="card"><div class="bars" id="tsBars" role="img" aria-label="Test questions by category"></div>
+      <details class="tvw"><summary>Show as a table</summary><div id="tsTable"></div></details></div>
+  </section>
+
+  <section class="block">
+    <h2>Results</h2>
+    <div id="results"></div>
+  </section>
+
+  <section class="block">
+    <div class="method"><b>How this works.</b>
+      <p>Test questions, graders and the judge's rubric are in the <a href="https://github.com/ryanbehrens/yeas-and-nays/tree/main/evals">evals folder</a> on GitHub. The 102 fact questions are generated from the same data file the tools read, so their answers are exact. Pass rates carry a 95% range because a model can answer the same question differently on another try. Costs are at list prices. <a href="ask.html">Try Ask the Ledger</a>.</p>
+    </div>
+  </section>
+  <footer class="pagefoot"><span>Yeas and Nays · How America got here, one vote at a time.</span><span id="upd"></span></footer>
+</div>
+<div class="tip" id="tip" hidden></div>
+<script>
+(function(){
+  var SERIES=['var(--s1)','var(--s2)','var(--s3)'];
+  var NAMES={'claude-opus-5-5':'Claude Opus 5.5','claude-sonnet-5-5':'Claude Sonnet 5.5','claude-haiku-5-5':'Claude Haiku 5.5'};
+  var tip=document.getElementById('tip');
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function el(tag,cls,html){var e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e;}
+  function hover(node,html){
+    function show(x,y){tip.innerHTML=html;tip.hidden=false;var w=tip.offsetWidth;tip.style.left=Math.min(x+14,innerWidth-w-8)+'px';tip.style.top=(y+14)+'px';}
+    node.tabIndex=0;
+    node.addEventListener('mousemove',function(e){show(e.clientX,e.clientY);});
+    node.addEventListener('mouseleave',function(){tip.hidden=true;});
+    node.addEventListener('focus',function(){var r=node.getBoundingClientRect();show(r.left,r.bottom);});
+    node.addEventListener('blur',function(){tip.hidden=true;});
+  }
+  function tile(lab,val,sub){var t=el('div','tile');t.innerHTML='<span class="lab">'+esc(lab)+'</span><span class="val'+(val==null?' na':'')+'">'+(val==null?'—':esc(val))+'</span>'+(sub?'<span class="sub">'+esc(sub)+'</span>':'');return t;}
+  function table(head,rows){var h='<table class="tv"><thead><tr>'+head.map(function(x,i){return '<th'+(i?' style="text-align:right"':'')+'>'+esc(x)+'</th>';}).join('')+'</tr></thead><tbody>';
+    rows.forEach(function(r){h+='<tr>'+r.map(function(x,i){return '<td'+(i?' class="n"':'')+'>'+esc(x)+'</td>';}).join('')+'</tr>';});return h+'</tbody></table>';}
+  function name(m){return NAMES[m]||m;}
+  function pct(v){return v==null?'—':(Math.round(v*10)/10)+'%';}
+
+  function render(d){
+    var ts=d.test_set, runs=d.runs||[], best=runs.slice().sort(function(a,b){return b.pass_rate-a.pass_rate;})[0];
+    document.getElementById('upd').textContent='Scores updated '+d.updated+'.';
+    if(d.preview){var b=el('div','empty','<b>Layout preview with made-up numbers.</b> These are not real results. <a href="evals.html">See the real page</a>.');b.style.marginTop='14px';b.style.borderColor='var(--warn)';document.querySelector('.hero > div').appendChild(b);}
+    var st=document.getElementById('state');
+    if(d.preview){st.textContent='Preview: made-up numbers';}
+    else if(runs.length){st.className='pill live';st.textContent=runs.length+' run'+(runs.length>1?'s':'')+' published';}
+    else st.textContent='Awaiting first real run: the tests are built, no scores yet';
+
+    var tiles=document.getElementById('tiles');
+    tiles.appendChild(tile('Test questions',ts.total,ts.generated+' generated, '+ts.handwritten+' hand-written'));
+    tiles.appendChild(tile('Checked on every pull request',ts.ci_slice,'questions, plus free offline tests'));
+    tiles.appendChild(tile('Best pass rate',best?pct(best.pass_rate):null,best?name(best.model)+', range '+pct(best.pass_low)+' to '+pct(best.pass_high):'after the first run'));
+    var ag=best&&best.agreement&&best.agreement.neutral;
+    tiles.appendChild(tile('Judge agrees with a person',ag?pct(ag.agree_pct):null,ag?'on neutrality, kappa '+ag.kappa:'after hand-labeling 50 answers'));
+
+    document.getElementById('tsLede').textContent=ts.generated+' questions have one exact answer computed from the data. '+ts.handwritten+' are written by hand to probe the hard parts: staying neutral, refusing what it should, and not making things up. Hover a bar for an example.';
+    var bars=document.getElementById('tsBars'), max=Math.max.apply(null,ts.categories.map(function(c){return c.count;}));
+    [['generated','Facts with one right answer'],['handwritten','Hard cases']].forEach(function(g){
+      bars.appendChild(el('h4',null,esc(g[1])));
+      ts.categories.filter(function(c){return c.source===g[0];}).forEach(function(c){
+        var r=el('div','brow');r.innerHTML='<span class="nm">'+esc(c.label)+'</span><div class="track"><div class="b" style="width:'+(85*c.count/max)+'%;background:var(--bar)"><span>'+c.count+'</span></div></div>';
+        hover(r,'<b>'+esc(c.label)+'</b>'+c.count+' questions<br><span style="color:var(--muted)">e.g. “'+esc(c.example)+'”</span>');
+        bars.appendChild(r);
+      });
+    });
+    document.getElementById('tsTable').innerHTML=table(['Category','Questions'],ts.categories.map(function(c){return [c.label,c.count];}));
+
+    var res=document.getElementById('results');
+    if(!runs.length){
+      res.innerHTML='<div class="empty"><b>No scores yet.</b> The tests run, and the free offline checks pass on every pull request, but the first paid run against the model hasn\'t happened. This page shows real results only, so it stays empty until then.<ul><li>Pass rate per model, with its 95% range</li><li>Pass rate by question type, model against model</li><li>How often the AI judge found answers supported, neutral and on target</li><li>How often the judge agreed with a person</li><li>Cost and time per answer</li></ul></div>';
+      return;
+    }
+    var shown=runs.slice(0,3);
+    var lg=el('div','legend');shown.forEach(function(r,i){lg.innerHTML+='<span><i class="sw" style="background:'+SERIES[i]+'"></i>'+esc(name(r.model))+(r.effort?' ('+esc(r.effort)+')':'')+'</span>';});
+    var mt=el('div','tiles');shown.forEach(function(r,i){mt.appendChild(tile(name(r.model),pct(r.pass_rate),'range '+pct(r.pass_low)+' to '+pct(r.pass_high)+' · $'+r.cost_per_answer.toFixed(4)+' and '+r.median_seconds+'s per answer'));});
+    res.appendChild(el('p','lede','Share of answers that passed every code check. Each run asks every question '+(shown[0].reps||1)+' time(s).'));
+    res.appendChild(mt);
+    var card=el('div','card');card.style.marginTop='12px';card.innerHTML='<h3>Pass rate by question type</h3>';card.appendChild(lg);
+    var cb=el('div','bars');cb.style.marginTop='8px';
+    ts.categories.forEach(function(c){
+      var r=el('div','brow'), tr='', tipH='<b>'+esc(c.label)+'</b>';
+      shown.forEach(function(run,i){var v=run.by_category[c.id];tr+='<div class="b" style="width:'+(0.85*(v||0))+'%;background:'+SERIES[i]+'"><span>'+(v==null?'':Math.round(v)+'%')+'</span></div>';tipH+=esc(name(run.model))+': '+pct(v)+'<br>';});
+      r.innerHTML='<span class="nm">'+esc(c.label)+'</span><div class="track">'+tr+'</div>';hover(r,tipH);cb.appendChild(r);
+    });
+    card.appendChild(cb);
+    var trows=ts.categories.map(function(c){return [c.label].concat(shown.map(function(r){return pct(r.by_category[c.id]);}));});
+    var tw=el('details','tvw','<summary>Show as a table</summary>'+table(['Question type'].concat(shown.map(function(r){return name(r.model);})),trows));card.appendChild(tw);
+    res.appendChild(card);
+    var j=shown.filter(function(r){return r.judge;});
+    if(j.length){
+      var jc=el('div','card');jc.style.marginTop='12px';
+      var rows=[['Every fact from the lookups','supported'],['Neutral','neutral'],['On target','on_target']].map(function(k){return [k[0]].concat(j.map(function(r){var a=r.agreement&&r.agreement[k[1]];return pct(r.judge[k[1]])+(a?' (judge agrees with a person '+pct(a.agree_pct)+', kappa '+a.kappa+')':'');}));});
+      jc.innerHTML='<h3>What the AI judge found</h3><p class="cap">Share of answers the judge ('+esc(name(j[0].judge_model||''))+') marked yes.</p>'+table(['Criterion'].concat(j.map(function(r){return name(r.model);})),rows);
+      res.appendChild(jc);
+    }
+  }
+  var PREVIEW=/[?&]preview\b/.test(location.search);
+  fetch(PREVIEW?'evals/scorecards/preview.json':'evals/scorecards/index.json',{cache:'no-store'}).then(function(r){return r.json();}).then(render)
+    .catch(function(){document.getElementById('results').innerHTML='<div class="empty">Could not load the scores.</div>';});
+})();
+</script>
+</body>
+</html>

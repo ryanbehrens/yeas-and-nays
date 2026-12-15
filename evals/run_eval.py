@@ -136,6 +136,11 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     results_path, errors_path = os.path.join(out_dir, "results.jsonl"), os.path.join(out_dir, "errors.jsonl")
 
+    with open(os.path.join(out_dir, "meta.json"), "w") as f:
+        json.dump({"run": run, "model": args.model, "effort": args.effort, "reps": args.reps, "slice": args.slice,
+                   "judge_model": (args.judge_model or os.environ.get("JUDGE_MODEL", "claude-sonnet-5-5")) if args.judge else None,
+                   "date": dt.date.today().isoformat()}, f, indent=2)
+
     done = {(r["case_id"], r["rep"]) for r in _read_jsonl(results_path)}
     todo = [(c, rep) for c in cases for rep in range(args.reps) if (c["id"], rep) not in done]
     print(f"Run {run}: {len(cases)} questions x {args.reps} tries; {len(done)} already done, {len(todo)} to go.", flush=True)

@@ -13,6 +13,7 @@ Supreme Court rulings that moved the numbers.
 - `bench.html` — The Bench: all 116 Supreme Court justices (appointed by, party, lean) and 77 landmark rulings. Built by `python3 data/build_bench.py` from `data/court.py` and `data/raw/court/` (see SOURCES.txt there).
 - `presidents.html` — every president; `presidents/<name>.html` — deep dives for all 45 presidents.
 - `ask.html` — **Ask the Ledger** (experimental): ask a question in plain English and get an answer from the site's data, with sources. The answering code is in `ledger_qa/`, the endpoint is `api/ask.py` (needs `ANTHROPIC_API_KEY` in Vercel), and the test suite that measures it is in [`evals/`](evals/README.md). Not linked from the menu yet.
+- `evals.html` — How Ask the Ledger is tested: the test set and published eval scores as charts, read from `evals/scorecards/index.json` (written by `python evals/publish.py`).
 
 ## Adding president portraits
 Run `sh scripts/get-portraits.sh` from the project folder. It downloads every official portrait

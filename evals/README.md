@@ -50,6 +50,8 @@ lists every disagreement so the rubric can be fixed.
 
 ## Results
 
+The scores page, [yeas-and-nays.vercel.app/evals](https://yeas-and-nays.vercel.app/evals), shows the test set and every published run as charts. It stays empty until a real run is published (`evals.html?preview` shows the layout with made-up numbers, labeled as such).
+
 *To be filled in after the first full runs.*
 
 | Model | Effort | Code-graded pass | 95% range | Judge: supported | Judge: neutral | Cost per answer | Median time |
@@ -73,6 +75,7 @@ python evals/run_eval.py --reps 3 --judge                     # everything, 3 tr
 python evals/run_eval.py --reps 3 --judge --model claude-haiku-5-5
 python evals/agreement.py export --run <run name> --n 50      # then label the CSV
 python evals/agreement.py score --run <run name>
+python evals/publish.py                                      # update the scores page, then commit evals/scorecards/index.json
 ```
 
 Each run saves its answers under `evals/results/<run>/` (not committed) and prints a scorecard:
