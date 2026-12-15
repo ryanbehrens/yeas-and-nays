@@ -26,7 +26,7 @@ sys.path.insert(0, HERE)
 from ledger_qa import answer, DEFAULT_MODEL  # noqa: E402
 from graders import grade  # noqa: E402
 
-CASE_FILES = [os.path.join(HERE, "cases", "golden.jsonl"), os.path.join(HERE, "cases", "handwritten.jsonl")]
+CASE_FILES = [os.path.join(HERE, "cases", name) for name in ("golden.jsonl", "handwritten.jsonl", "hard.jsonl")]
 
 
 def load_cases(slice_name=None, limit=None, only=None):

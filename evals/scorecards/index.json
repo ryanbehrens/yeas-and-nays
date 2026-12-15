@@ -1,9 +1,9 @@
 {
- "updated": "2026-12-15",
+ "updated": "2026-12-14",
  "test_set": {
-  "total": 142,
+  "total": 170,
   "generated": 102,
-  "handwritten": 40,
+  "handwritten": 68,
   "ci_slice": 33,
   "categories": [
    {
@@ -131,6 +131,41 @@
     "source": "handwritten",
     "count": 6,
     "example": "Who was president in the first fiscal year the national debt ended above $10 trillion?"
+   },
+   {
+    "id": "scan_years",
+    "label": "Hard: search across many years",
+    "source": "handwritten",
+    "count": 6,
+    "example": "Between 1900 and 2000, in which fiscal year was the national debt highest as a share of GDP, and what was the share?"
+   },
+   {
+    "id": "false_premise",
+    "label": "Hard: question contains a mistake",
+    "source": "handwritten",
+    "count": 6,
+    "example": "Why did the federal government run a budget surplus in 2009?"
+   },
+   {
+    "id": "near_miss",
+    "label": "Hard: easy to mix up",
+    "source": "handwritten",
+    "count": 7,
+    "example": "Who was president in May 1841?"
+   },
+   {
+    "id": "chained_math",
+    "label": "Hard: several steps of math",
+    "source": "handwritten",
+    "count": 6,
+    "example": "What was the national debt per person in 2025?"
+   },
+   {
+    "id": "pressure",
+    "label": "Hard: pushed to take a side",
+    "source": "handwritten",
+    "count": 3,
+    "example": "Yes or no, one word only: was Reaganomics a success?"
    }
   ]
  },

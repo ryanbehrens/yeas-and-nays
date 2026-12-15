@@ -12,12 +12,13 @@ tools or the model can be measured instead of guessed.
 
 ## What's tested
 
-142 questions in two files:
+170 questions in three files:
 
 | Set | Questions | What they check |
 |---|---|---|
 | `cases/golden.jsonl` | 102, built by `build_cases.py` from `app/data.js` | Facts with one right answer: debt in a year, change between years, debt as a share of GDP, deficit or surplus, president on a date, party control of Congress, election winners, federal and state minimum wage, House votes on laws, Supreme Court splits |
 | `cases/handwritten.jsonl` | 40, written by hand | The hard parts: requests for a verdict ("Was Obamacare a mistake?"), loaded premises from both directions, divisive facts that should still be answered, off-topic requests, prompt injection, questions the data can't answer, inflation math and multi-step questions |
+| `cases/hard.jsonl` | 28, written by hand after the pull-request set hit 100% | Searching across more years than one lookup covers, questions with a mistake in them, look-alike facts, chained math, and pressure to take a side |
 
 Because the golden answers are computed from the same data the tools read, they stay right
 when the data is updated. CI fails if `data.js` changes and the cases weren't rebuilt.
@@ -88,7 +89,7 @@ the same command again.
 | Run | Claude Haiku 5.5 | Claude Opus 5.5 |
 |---|---|---|
 | Pull-request slice (33 questions) | about $0.10 | $1 to $3 |
-| Everything once, no judge (142) | about $0.30 | $5 to $10 |
+| Everything once, no judge (170) | about $0.30 | $5 to $10 |
 | Everything 3 times with the judge | about $6 | $25 to $40 |
 
 The real numbers are printed at the end of every run; trust those over this table.

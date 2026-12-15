@@ -20,6 +20,9 @@ DEFAULT_MODEL = "claude-opus-5-5"
 DEFAULT_EFFORT = "medium"
 MAX_MODEL_CALLS = 8
 MAX_TOKENS = 8000
+# How much of each lookup is kept for the evals' judge. A 60-year range is about 26,000
+# characters; cutting it short makes the judge call true facts unsupported.
+KEEP_RESULT_CHARS = 40_000
 
 # Server-side refusal fallback: if the model declines for a safety reason, the API reruns
 # the request on a fallback model inside the same call. Only these models support it.
@@ -122,7 +125,7 @@ def answer(question, model=None, effort=None, client=None):
                 if block.type != "tool_use":
                     continue
                 text, is_error = run_tool(block.name, block.input)
-                tool_calls.append({"name": block.name, "input": block.input, "is_error": is_error, "result": text[:6000]})
+                tool_calls.append({"name": block.name, "input": block.input, "is_error": is_error, "result": text[:KEEP_RESULT_CHARS]})
                 results.append({"type": "tool_result", "tool_use_id": block.id, "content": text, "is_error": is_error})
             messages.append({"role": "user", "content": results})
             continue

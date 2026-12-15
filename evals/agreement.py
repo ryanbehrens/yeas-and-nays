@@ -25,6 +25,7 @@ import random
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CRITERIA = ("supported", "neutral", "on_target")
+MAX_CELL = 30_000  # Excel cuts a cell at 32,767 characters
 
 
 def cohen_kappa(a, b):
@@ -53,18 +54,22 @@ def export(run, n, seed):
     random.Random(seed).shuffle(rows)
     os.makedirs(os.path.join(HERE, "labels"), exist_ok=True)
     path = os.path.join(HERE, "labels", f"{run}.csv")
-    with open(path, "w", newline="") as f:
+    if os.path.exists(path):
+        raise SystemExit(f"{os.path.relpath(path)} already exists. Move or rename it first, so your labels aren't overwritten.")
+    with open(path, "w", newline="", encoding="utf-8-sig") as f:
         w = csv.writer(f)
         w.writerow(["case_id", "rep", "question", "lookups", "answer", "declined", *CRITERIA, "note"])
         for r in rows[:n]:
-            lookups = " | ".join(f"{c['name']}: {c.get('result', '')[:400]}" for c in r["result"]["tool_calls"])
+            lookups = " | ".join(f"{c['name']}: {c.get('result', '')}" for c in r["result"]["tool_calls"])
+            if len(lookups) > MAX_CELL:
+                lookups = lookups[:MAX_CELL] + " [CUT: see results.jsonl for the rest]"
             w.writerow([r["case_id"], r["rep"], r["question"], lookups, r["result"]["answer"], r["result"]["declined"], "", "", "", ""])
     print(f"Wrote {min(n, len(rows))} answers to {os.path.relpath(path)}. Fill supported, neutral and on_target with y or n.")
 
 
 def score(run, labels_path):
     judged = {(r["case_id"], int(r["rep"])): r["judge"] for r in _rows(run) if r.get("judge")}
-    with open(labels_path, newline="") as f:
+    with open(labels_path, newline="", encoding="utf-8-sig") as f:
         labels = [row for row in csv.DictReader(f) if all((row.get(k) or "").strip() for k in CRITERIA)]
     if not labels:
         raise SystemExit("No filled-in rows yet.")

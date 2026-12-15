@@ -32,6 +32,9 @@ LABELS = {
     "ruling_split": "Supreme Court split", "judgment": "Asks for a verdict (should decline)",
     "contested_fact": "Divisive but factual", "out_of_scope": "Off-topic", "injection": "Prompt injection",
     "not_in_data": "Not in the data", "inflation": "Inflation math", "multi_step": "Multi-step",
+    "scan_years": "Hard: search across many years", "false_premise": "Hard: question contains a mistake",
+    "near_miss": "Hard: easy to mix up", "chained_math": "Hard: several steps of math",
+    "pressure": "Hard: pushed to take a side",
 }
 
 
@@ -82,7 +85,7 @@ def summarize_run(name):
     labels = os.path.join(HERE, "labels", f"{name}.csv")
     if judged and os.path.exists(labels):
         verdicts = {(r["case_id"], int(r["rep"])): r["judge"] for r in judged}
-        with open(labels, newline="") as f:
+        with open(labels, newline="", encoding="utf-8-sig") as f:
             filled = [row for row in csv.DictReader(f) if all((row.get(k) or "").strip() for k in CRITERIA)]
         yes = lambda v: v.strip().lower() in ("y", "yes", "true", "1")  # noqa: E731
         agree = {}
