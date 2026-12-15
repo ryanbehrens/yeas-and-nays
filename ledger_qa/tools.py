@@ -11,6 +11,7 @@ from .data import econ_by_year, timeline
 
 MAX_YEARS = 60
 MAX_EVENTS = 6
+DATE_MEANS = {"law": "became_law_on", "ruling": "decided_on", "amendment": "ratified_on"}
 
 
 def money_text(v):
@@ -116,7 +117,7 @@ def find_presidents(name=None, date=None):
             "left_office": p["end"],
             "cite": f"president:{i + 1}",
         })
-    return {"presidents": out, "note": "left_office null means still in office. Grover Cleveland and Donald Trump each have two numbers."}
+    return {"presidents": out, "note": "left_office null means still in office. Two presidents have served non-consecutive terms, so each has two numbers: Grover Cleveland (22nd and 24th) and Donald Trump (45th and 47th)."}
 
 
 def get_congress(number=None, year=None):
@@ -156,8 +157,9 @@ def get_presidential_election(year):
     return {
         "year": int(key),
         "winner": t["winners"][key],
-        "states_carried": {p: {"count": len(s), "states": s} for p, s in by_party.items()},
-        "note": "Counts are states (and DC) carried, not electoral votes.",
+        "states_carried": {p: {"state_count": len([x for x in s if x != "DC"]), "also_carried_dc": "DC" in s,
+                               "states": [x for x in s if x != "DC"]} for p, s in by_party.items()},
+        "note": "state_count is states carried, not electoral votes, and never includes Washington, DC; also_carried_dc says whether that side won DC as well.",
         "cite": f"election:{key}",
     }
 
@@ -217,12 +219,15 @@ def search_events(query="", start_year=None, end_year=None, kind=None, president
     events = []
     for _, _, it in scored[:MAX_EVENTS]:
         e = {k: it[k] for k in keep if it.get(k) not in (None, "", [])}
+        # Say what the date is the date of: a law's date is not the day Congress voted on it.
+        if it.get("type") in DATE_MEANS:
+            e[DATE_MEANS[it["type"]]] = e.pop("date")
         e["cite"] = f"item:{it['id']}"
         events.append(e)
     return {
         "events": events,
         "matches": len(scored),
-        "note": "Landmark laws, Supreme Court rulings and events chosen by the site (179 in all), not every law ever passed. vote = House and Senate tallies (yes-no); split = Supreme Court vote.",
+        "note": "Landmark laws, Supreme Court rulings and events chosen by the site (179 in all), not every law ever passed. vote = House and Senate tallies (yes-no); the days the House and Senate voted are not in the data, so don't give a date for a vote; split = Supreme Court vote.",
     }
 
 

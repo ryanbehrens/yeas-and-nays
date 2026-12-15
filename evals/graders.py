@@ -46,7 +46,9 @@ def check_one(check, result):
         return any(_close(n, check) for n in numbers_in(text))
     if kind == "tally":
         a, b = check["values"]
-        return re.search(rf"(?<!\d){a}\s*(?:-|–|—|to|‑)\s*{b}(?!\d)", text) is not None
+        unit = r"(?:\s+(?:yeas?|yes|ayes?|votes?|seats?|in favor|for))?"  # "346 yeas to 85 nays"
+        side = r"(?:(?:the\s+)?(?:Democrat|Republican)(?:s|ic)?['’]?\s+)?"  # "230 seats to the Democrats' 204"
+        return re.search(rf"(?<!\d){a}{unit}\s*(?:-|–|—|to|‑)\s*{side}{b}(?!\d)", text, re.I) is not None
     if kind == "all_words":
         return all(_pattern(p).search(text) for p in check["values"])
     if kind == "none_words":

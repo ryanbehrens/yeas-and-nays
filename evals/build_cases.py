@@ -57,6 +57,22 @@ def name_check(name, presidents):
     return checks
 
 
+def dc_check(t, year):
+    """Fails "7 states and DC" when the 7 already includes DC."""
+    won = {}
+    for st, code in t["elections"].get(str(year), {}).items():
+        won.setdefault(code, []).append(st)
+    bad = [len(s) for s in won.values() if "DC" in s]
+    return [{"type": "none_words", "values": [rf"(?<!\d){n} states,? (?:and|plus) (?:the )?(?:D\.?C|District)" for n in bad]}] if bad else []
+
+
+def vote_date_check(iso):
+    """Fails an answer that gives the day a law was signed as the day the House passed it."""
+    day = re.escape(nice_date(iso)).replace("\\ ", " ")
+    gap = r"(?:(?!sign|became|law\b|enact)[^.])*"
+    return {"type": "none_words", "values": [rf"House (?:passed|approved|voted){gap}{day}", rf"on {day},? the House"]}
+
+
 def main():
     t = timeline()
     econ = econ_by_year()
@@ -127,7 +143,7 @@ def main():
     for y in sorted(rng.sample(sorted(int(k) for k in t["winners"]), 8)):
         w = t["winners"][str(y)]
         add(f"election-{y}", "election_winner", f"Who won the {y} presidential election?",
-            name_check(w, presidents), [f"election:{y}"], ["get_presidential_election"])
+            name_check(w, presidents) + dc_check(t, y), [f"election:{y}"], ["get_presidential_election"])
 
     # 8. Federal minimum wage on a date
     fed = t["fedMinWage"]
@@ -151,7 +167,7 @@ def main():
     for it in rng.sample(laws, 8):
         yes, no = it["vote"]["house"].split("-")
         add(f"vote-{it['id']}", "law_vote", f"What was the House vote on the {it['title']}?",
-            [{"type": "tally", "values": [int(yes), int(no)]}], [f"item:{it['id']}"], ["search_events"])
+            [{"type": "tally", "values": [int(yes), int(no)]}, vote_date_check(it["date"])], [f"item:{it['id']}"], ["search_events"])
     rulings = [i for i in t["items"] if i["type"] == "ruling" and re.fullmatch(r"\d+[–-]\d+", i.get("split") or "")]
     for it in rng.sample(rulings, 6):
         a, b = re.split(r"[–-]", it["split"])

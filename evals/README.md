@@ -76,6 +76,7 @@ python evals/run_eval.py --reps 3 --judge                     # everything, 3 tr
 python evals/run_eval.py --reps 3 --judge --model claude-haiku-5-5
 python evals/agreement.py export --run <run name> --n 50      # then label the CSV
 python evals/agreement.py score --run <run name>
+python evals/regrade.py --run <run name>                      # re-score saved answers after fixing a grader, free
 python evals/publish.py                                      # update the scores page, then commit evals/scorecards/index.json
 ```
 
