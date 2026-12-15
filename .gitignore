@@ -5,3 +5,6 @@ node_modules/
 .vercel
 _to_delete/
 portraits-to-crop/
+
+# Eval run outputs (answers, costs). Commit a summary.txt by hand if you want to keep one.
+evals/results/

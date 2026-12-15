@@ -19,5 +19,11 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/ask.py": {
+      "includeFiles": "{ledger_qa/**,app/data.js}",
+      "maxDuration": 60
+    }
+  }
 }

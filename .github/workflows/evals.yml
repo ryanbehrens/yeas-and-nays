@@ -1,0 +1,70 @@
+# Runs on every pull request that touches Ask the Ledger.
+# 1. Offline tests: always, free, no key needed.
+# 2. The paid eval slice (about 33 questions): only when the repository has an
+#    ANTHROPIC_API_KEY secret. Without it, this step is skipped and the check still passes.
+name: Ask the Ledger evals
+
+on:
+  pull_request:
+    paths:
+      - "ledger_qa/**"
+      - "evals/**"
+      - "api/ask.py"
+      - "app/data.js"
+      - ".github/workflows/evals.yml"
+  workflow_dispatch:
+    inputs:
+      full:
+        description: "Run every question (about $0.30 on Haiku, $5 to $10 on Opus) instead of the pull-request slice"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: evals-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+
+      - name: Offline tests (free)
+        run: python -m unittest discover -s evals/tests -v
+
+      - name: Golden cases match the data
+        run: |
+          python evals/build_cases.py
+          git diff --exit-code evals/cases/golden.jsonl || (echo "app/data.js changed: run python evals/build_cases.py and commit the result" && exit 1)
+
+      - name: Eval run (paid, needs the ANTHROPIC_API_KEY secret)
+        if: env.ANTHROPIC_API_KEY != '' && github.event.pull_request.head.repo.fork != true
+        run: |
+          if [ "${{ inputs.full }}" = "true" ]; then SLICE=""; else SLICE="--slice ci"; fi
+          python evals/run_eval.py $SLICE --run ci --min-pass 85
+      - name: Skip note
+        if: env.ANTHROPIC_API_KEY == ''
+        run: echo "No ANTHROPIC_API_KEY secret, so the paid eval run was skipped. Offline tests still ran."
+
+      - name: Scorecard
+        if: always() && hashFiles('evals/results/ci/summary.txt') != ''
+        run: |
+          echo '### Ask the Ledger eval' >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+          cat evals/results/ci/summary.txt >> "$GITHUB_STEP_SUMMARY"
+          echo '```' >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('evals/results/ci/**') != ''
+        with:
+          name: eval-results
+          path: evals/results/ci/
