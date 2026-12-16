@@ -57,6 +57,11 @@ class Lookups(unittest.TestCase):
         self.assertEqual((rows["Republican"]["state_count"], rows["Republican"]["also_carried_dc"]), (25, False))
         self.assertNotIn("DC", rows["Democratic"]["states"])
 
+    def test_election_lookup_warns_about_electoral_votes(self):
+        # A live answer added "306 electoral votes" from memory on December 15, 2026.
+        note = json.loads(run_tool("get_presidential_election", {"year": 2020})[0])["note"]
+        self.assertIn("Electoral vote and popular vote totals are not in the data", note)
+
     def test_dates_say_what_they_are(self):
         law = json.loads(run_tool("search_events", {"query": "Fiscal Responsibility Act 2023"})[0])["events"][0]
         self.assertEqual(law["became_law_on"], "2023-06-03")

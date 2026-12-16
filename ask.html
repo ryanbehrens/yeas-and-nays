@@ -64,38 +64,14 @@
   </section>
   <footer class="pagefoot"><span>Yeas and Nays · How America got here, one vote at a time.</span><span>Every figure and claim links to its source. Spot an error? It will be corrected.</span></footer>
 </div>
+<script src="assets/ask.js"></script>
 <script>
 (function(){
-  var form=document.getElementById('askForm'), q=document.getElementById('q'), go=document.getElementById('go');
-  var out=document.getElementById('out'), ans=document.getElementById('ans'), srcs=document.getElementById('srcs');
-  var LABEL={econ:'Yearly figures',president:'President',congress:'Congress',election:'Election',wage:'Minimum wage',item:'Law or ruling'};
-  function show(text, muted, sources){
-    out.hidden=false; ans.textContent=text; ans.className='ans'+(muted?' muted':''); srcs.innerHTML='';
-    (sources||[]).forEach(function(s){
-      var p=s.split(':'), c=document.createElement('span'); c.className='chip';
-      c.textContent=(LABEL[p[0]]||'Source')+' · '+(p[1]||''); srcs.appendChild(c);
-    });
-  }
+  var $=function(id){return document.getElementById(id);}, form=$('askForm'), q=$('q');
+  askLedger({form:form, input:q, button:$('go'), out:$('out'), ans:$('ans'), srcs:$('srcs')});
   document.querySelectorAll('.tries button').forEach(function(b){
     b.addEventListener('click',function(){ q.value=b.textContent; form.requestSubmit(); });
   });
-  // A question typed on the home page arrives here; it runs once.
-  var sent=null; try{ sent=sessionStorage.getItem('ask-q'); sessionStorage.removeItem('ask-q'); }catch(err){}
-  form.addEventListener('submit',function(e){
-    e.preventDefault(); var text=q.value.trim(); if(!text) return;
-    go.disabled=true; go.textContent='Looking it up…'; show('Checking the Ledger…', true);
-    fetch('/api/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:text})})
-      .then(function(r){ return r.json().then(function(j){ return [r.status,j]; }); })
-      .then(function(x){
-        var s=x[0], j=x[1];
-        if(s===200) show(j.answer, j.declined, j.sources);
-        else if(s===503) show('Ask the Ledger isn\'t switched on yet. Check back soon.', true);
-        else show(j.message||'Something went wrong. Please try again.', true);
-      })
-      .catch(function(){ show('Could not reach the server. Please try again.', true); })
-      .then(function(){ go.disabled=false; go.textContent='Ask'; });
-  });
-  if(sent){ q.value=sent; form.requestSubmit(); }
 })();
 </script>
 </body>

@@ -75,11 +75,22 @@ button{cursor:pointer}
 .wm{font-family:"Merriweather",Georgia,"Times New Roman",serif;font-weight:900;font-size:clamp(28px,3.6vw,38px);line-height:1;letter-spacing:-.005em;white-space:nowrap;color:var(--brand-text)}
 .wm em{font-style:italic;font-weight:700;font-size:.56em;letter-spacing:0;padding:0 .2em;vertical-align:.08em}
 .sections{display:flex;gap:4px;flex-wrap:wrap}
-.askbar{display:flex;align-items:center;gap:10px;margin:6px 0 12px;padding:8px 8px 8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.askbox{margin:6px 0 12px}
+.askout{scroll-margin-bottom:125px;position:relative;margin-top:8px;padding:14px 50px 12px 16px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.askout .xbtn{position:absolute;top:10px;right:10px}
+.askout .ans{font-family:var(--serif);font-size:17px;line-height:1.55;margin:0}
+.askout .ans.muted{font-family:var(--sans);font-size:14px;color:var(--muted)}
+.askout .srcs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.askout .srcs:empty{display:none}
+.askout .chip{font-size:12px;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.asknote{font-size:12px;color:var(--muted);margin:10px 0 0}
+.asknote a{color:var(--ink-2)}
+.askbar{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
 .askbar label{font-size:13px;font-weight:600;color:var(--ink);white-space:nowrap}
 .askbar input{flex:1 1 auto;min-width:0;font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;padding:6px 4px}
 .askbar input::placeholder{color:var(--muted)}
-.askbar:focus-within{border-color:var(--accent)}
+.askbar:focus-within{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.askbar input:focus{outline:none}
 .askbar .btn{flex:none;background:var(--accent);border-color:var(--accent);color:#fff;font-weight:600}
 .sections a,.sections span{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:6px 12px;border-radius:999px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .sections a[aria-current]{background:var(--ink);color:var(--surface)}
@@ -158,7 +169,7 @@ button{cursor:pointer}
   .wrap>*,.wrap>.grid .card{order:6}
   .wrap>.grid .card{margin-bottom:16px}
   .masthead{order:1}
-  .topbar,.askbar{order:2}
+  .topbar,.askbox{order:2}
   .jump{order:3}
   .era{order:4}
   #mapCard{order:5}
@@ -169,7 +180,7 @@ button{cursor:pointer}
 @media (max-width:640px){
   .era{order:2;margin-bottom:12px}
   #mapCard{order:3}
-  .askbar,.jump{order:4}
+  .askbox,.jump{order:4}
   .topbar{order:5}
   .wrap>.grid .card{margin-bottom:12px}
   #mapCard .card-h{margin-bottom:8px;gap:6px 10px}
@@ -408,25 +419,32 @@ footer a{color:var(--ink-2)}
     </div>
   </div>
 
-  <form class="askbar" id="askBar" action="ask.html">
-    <label for="askQ">Ask the Ledger</label>
-    <input id="askQ" maxlength="300" autocomplete="off" placeholder="How much did the debt grow during World War II?">
-    <button class="btn" type="submit">Ask</button>
-  </form>
+  <section class="askbox" aria-label="Ask the Ledger">
+    <form class="askbar" id="askBar" action="ask.html">
+      <label for="askQ">Ask the Ledger</label>
+      <input id="askQ" maxlength="300" autocomplete="off" placeholder="How much did the debt grow during World War II?">
+      <button class="btn" id="askGo" type="submit">Ask</button>
+    </form>
+    <div class="askout" id="askOut" hidden>
+      <button class="xbtn" id="askClose" type="button" aria-label="Close answer">×</button>
+      <div aria-live="polite"><p class="ans" id="askAns"></p><div class="srcs" id="askSrcs"></div></div>
+      <p class="asknote">Written by an AI model from the Ledger's data. It can still be wrong. <a href="evals.html">How it's tested</a></p>
+    </div>
+  </section>
+  <script src="assets/ask.js"></script>
   <script>
-  // The question travels in sessionStorage, not the address, so a shared or crawled link never runs a paid lookup.
-  document.getElementById('askBar').addEventListener('submit',function(e){
-    e.preventDefault();
-    try{ sessionStorage.setItem('ask-q',document.getElementById('askQ').value.trim()); }catch(err){}
-    location.href='ask.html';
-  });
+  (function(){
+    var $=function(id){return document.getElementById(id);};
+    askLedger({form:$('askBar'), input:$('askQ'), button:$('askGo'), out:$('askOut'), ans:$('askAns'), srcs:$('askSrcs')});
+    $('askClose').addEventListener('click',function(){ $('askOut').hidden=true; $('askQ').value=''; $('askQ').focus(); });
+  })();
   </script>
 
   <nav class="jump" id="jumpNav" aria-label="Jump to section">
     <a href="#counters" data-j="counters">Numbers</a><a href="#blocksCard" data-j="blocksCard">What we owe</a><a href="#chartCard" data-j="chartCard">Over time</a><a href="#mapCard" data-j="mapCard">Map</a><a href="#feedCard" data-j="feedCard">Laws &amp; events</a>
   </nav>
   <section class="era" aria-live="polite">
-    <div class="year tnum" id="yearBig">1776</div>
+    <div class="year tnum" id="yearBig">2025</div>
     <div class="era-meta">
       <div class="era-pres" id="eraPres"></div>
       <div class="era-line" id="eraLine"></div>
@@ -549,7 +567,7 @@ const PASSED_VAR = {lib:"--dem", con:"--rep", both:"--mix"};
 const TILES = {debt:"National debt", deficit:"Deficit / surplus", interest:"Interest on the debt", ratio:"Debt-to-GDP", wage:"Federal minimum wage", laws:"Laws by bucket"};
 const PANELS = {blocksCard:"Debt blocks", chartCard:"Chart", mapCard:"Map", feedCard:"How we got here"};
 const S = {
-  t: 1776.5, view: "nominal", zoom: "follow", mapMode: "vote", playing: false, speed: 1,
+  t: MAX, view: "nominal", zoom: "follow", mapMode: "vote", playing: false, speed: 1,
   series: {debt: true, deficit: true, interest: true, cpi: true, mort: true, t10: false}, range: [1900, 2025],
   types: new Set(Object.keys(TYPES)), buckets: new Set(Object.keys(BUCKETS)), passed: new Set(["lib","con","both"]), cats: new Set(Object.keys(CATS)),
   tiles: new Set(Object.keys(TILES)), panels: new Set(Object.keys(PANELS)), feedLimit: 6, selState: null, adjusted: false, style: "bars"

@@ -159,7 +159,7 @@ def get_presidential_election(year):
         "winner": t["winners"][key],
         "states_carried": {p: {"state_count": len([x for x in s if x != "DC"]), "also_carried_dc": "DC" in s,
                                "states": [x for x in s if x != "DC"]} for p, s in by_party.items()},
-        "note": "state_count is states carried, not electoral votes, and never includes Washington, DC; also_carried_dc says whether that side won DC as well.",
+        "note": "state_count is states carried, not electoral votes, and never includes Washington, DC; also_carried_dc says whether that side won DC as well. Electoral vote and popular vote totals are not in the data, so don't give any, even ones you know; if asked, say the Ledger doesn't have them.",
         "cite": f"election:{key}",
     }
 
