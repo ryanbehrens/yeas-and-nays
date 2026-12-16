@@ -57,11 +57,11 @@
   /* ---------- explore a state ---------- */
   const ST = Object.entries(L.states).sort((a, b) => a[1].name.localeCompare(b[1].name));
   $("#stSel").innerHTML = ST.map(([ab, s]) => `<option value="${ab}">${esc(s.name)}</option>`).join("");
-  const S = {st: "NC", n: 119};
+  const S = {st: "NC", n: 120}; // opens on the newest Congress, like The Hill
   try { const h = new URLSearchParams(location.hash.slice(1)); if (L.states[h.get("state")]) S.st = h.get("state"); if (+h.get("congress")) S.n = +h.get("congress"); } catch (e) {}
   const congs = st => Object.keys(L.congress[st] || {}).map(Number).sort((a, b) => a - b);
   function setState(st, n){
-    const cs = congs(st); S.st = st; S.n = cs.includes(n) ? n : cs.includes(119) ? 119 : cs[cs.length - 1];
+    const cs = congs(st); S.st = st; S.n = cs.includes(n) ? n : cs[cs.length - 1];
     $("#stSel").value = st; const r = $("#stRange"); r.min = cs[0]; r.max = cs[cs.length - 1]; r.value = S.n;
     try { history.replaceState(null, "", `#state=${st}&congress=${S.n}`); } catch (e) {}
     drawState(); drawStatePP(); drawVotes();
@@ -91,7 +91,7 @@
           + (p.pp != null ? `<br><span class="tsub">Shape score ${p.pp.toFixed(2)}${L.national[n] && L.national[n].pp ? ` (national median ${L.national[n].pp.toFixed(2)})` : ""}</span>` : ""); };
       svg.append("g").selectAll("path").data(fs.filter(f => !f.properties.x)).join("path").attr("d", path).attr("fill", fam).attr("class", "ldist")
         .on("mousemove", (ev, f) => showTip(ev, dtip(f))).on("mouseleave", hideTip).on("click", (ev, f) => showTip(ev, dtip(f)));
-      $("#stMapCap").textContent = !fs.length ? (elect ? "New districts for 2026 aren't in the boundary data yet." : "No district lines for this Congress in the boundary data.")
+      $("#stMapCap").textContent = !fs.length ? "No district lines for this Congress in the boundary data."
         : fs.length === 1 && !fs[0].properties.d ? "One statewide seat: no lines to draw." : `${fs.length} district${fs.length === 1 ? "" : "s"}${elect ? ", with 2026 results" : ""}.`;
     }).catch(() => { $("#stMapCap").textContent = "The districts couldn't load."; });
     // facts
@@ -100,7 +100,7 @@
     $("#stLeg").innerHTML = parties.map(([k, v]) => `<span><i class="sw" style="background:${col(k)}"></i>${({D:"Democratic",R:"Republican",U:"Not yet called",O:"Other",F:"Federalist / Pro-Admin.",DR:"Dem.-Republican / Anti-Admin.",NR:"Adams / Anti-Jackson",W:"Whig"})[k] || k} ${v}</span>`).join("");
     $("#stFacts").innerHTML = `<div><span>Seats</span><b>${info.seats || "—"}</b></div><div><span>Median shape score</span><b>${info.pp != null ? info.pp.toFixed(2) : "—"}</b></div>
       <div><span>National median</span><b>${nat.pp != null ? nat.pp.toFixed(2) : "—"}</b></div><div><span>Least compact district</span><b>${info.ppmin != null ? info.ppmin.toFixed(2) : "—"}</b></div>`;
-    $("#stNote").textContent = elect ? "The 120th Congress shows the 2026 results; states that drew new maps for 2026 appear as an outline until the new boundaries are published." : "";
+    $("#stNote").textContent = elect ? "The 120th Congress was elected in November 2026 and takes office in January 2027. Nine states drew new districts for it: Alabama, California, Florida, Louisiana, North Carolina, Ohio, Tennessee, Texas and Utah." : "";
   }
 
   /* ---------- small line chart helper ---------- */
@@ -123,8 +123,8 @@
   const nearestN = (ns, yr) => ns.reduce((a, b) => Math.abs(startYear(b) - yr) < Math.abs(startYear(a) - yr) ? b : a);
 
   function drawStatePP(){
-    const st = S.st, ns = congs(st).filter(n => n <= 119);
-    const sp = ns.map(n => [startYear(n), L.congress[st][n].pp]), np = Object.keys(L.national).map(Number).filter(n => n <= 119).map(n => [startYear(n), L.national[n].pp]);
+    const st = S.st, ns = congs(st);
+    const sp = ns.map(n => [startYear(n), L.congress[st][n].pp]), np = Object.keys(L.national).map(Number).map(n => [startYear(n), L.national[n].pp]);
     lineChart($("#stPP"), [{pts: np, color: css("--muted"), dash: "4 3", w: 1.5}, {pts: sp, color: css("--accent") || col("D"), step: true}],
       {yd: [0, .7], yt: [0, .2, .4, .6], xd: [1789, 2027], mark: startYear(S.n), yf: t => t.toFixed(1), empty: "One statewide seat throughout: no district lines.",
        tip: yr => { const n = nearestN(ns.length ? ns : [S.n], yr), v = L.congress[st][n] || {}; return `<b>${ord(n)} Congress · ${startYear(n)}</b><br>${esc(L.states[st].name)}: ${v.pp != null ? v.pp.toFixed(2) : "no drawn districts"}<br>National: ${(L.national[n] || {}).pp != null ? L.national[n].pp.toFixed(2) : "—"}`; },
@@ -145,7 +145,7 @@
 
   /* ---------- national compactness and the least compact districts ---------- */
   function drawNat(){
-    const ns = Object.keys(L.national).map(Number).filter(n => n <= 119);
+    const ns = Object.keys(L.national).map(Number);
     lineChart($("#natPP"), [{pts: ns.map(n => [startYear(n), L.national[n].pp]), color: css("--accent") || col("D")}],
       {h: 190, yd: [0, .6], yt: [0, .2, .4, .6], xd: [1789, 2027], yf: t => t.toFixed(1),
        tip: yr => { const n = nearestN(ns, yr); return `<b>${ord(n)} Congress · ${startYear(n)}</b><br>Median shape score ${L.national[n].pp.toFixed(2)} across ${L.national[n].districts} districts`; }});

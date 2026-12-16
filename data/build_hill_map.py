@@ -53,7 +53,6 @@ for st, ss in C26.SENATE_120.items():
 for st, h in C26.HOUSE_120.items():
     c["H"][st] = [x for x in [["Democratic", "D", h["D"]], ["Republican", "R", h["R"]], ["Not yet called", "U", h["U"]]] if x[2]]
 
-OUT[120]["newmaps"] = C26.NEW_MAPS_2026
 
 data = dict(congresses={str(k): v for k, v in sorted(OUT.items())}, as_of_120=C26.AS_OF, sources_120=C26.SOURCES)
 open(os.path.join(ROOT, "assets", "hill-map.js"), "w").write("window.HILLMAP=" + json.dumps(data, separators=(",", ":"), ensure_ascii=False) + ";\n")

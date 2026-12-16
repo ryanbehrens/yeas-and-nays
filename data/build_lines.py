@@ -56,7 +56,7 @@ t.append(f"""  <nav class="crumbs">The Lines</nav>
     <h2>Explore a state</h2>
     <p class="lede">Pick a state and move through its maps. Each district is colored by the party of the member seated when that Congress began; hover or tap one for its member and how compact it is.</p>
     <div class="lpick"><label for="stSel">State</label><select id="stSel"></select>
-      <div class="yearpick"><input type="range" id="stRange" min="1" max="120" value="119" aria-label="Congress"><output id="stOut"></output></div></div>
+      <div class="yearpick"><input type="range" id="stRange" min="1" max="120" value="120" aria-label="Congress"><output id="stOut"></output></div></div>
     <div class="lgrid">
       <div class="card"><h3 id="stMapH"></h3><p class="cap" id="stMapCap"></p><svg id="stMap" viewBox="0 0 600 420" role="img" aria-label="Districts of the selected state"></svg><div class="legend" id="stLeg"></div></div>
       <div class="lside">
@@ -93,7 +93,7 @@ t.append(f"""  <nav class="crumbs">The Lines</nav>
 
   <section id="method" class="block">
     <div class="method"><b>How this works.</b>
-      <p><b>District boundaries</b>: Jeffrey B. Lewis, Brandon DeVine, Lincoln Pitcher and Kenneth C. Martis, <i>Digital Boundary Definitions of United States Congressional Districts, 1789–2012</i> (UCLA), kept current through the 119th Congress, simplified for the web. Members and parties: Voteview (UCLA). The 120th Congress uses the 2026 results; the nine states with new 2026 maps aren't in the boundary data yet.</p>
+      <p><b>District boundaries</b>: Jeffrey B. Lewis, Brandon DeVine, Lincoln Pitcher and Kenneth C. Martis, <i>Digital Boundary Definitions of United States Congressional Districts, 1789–2012</i> (UCLA), kept current through the 119th Congress, simplified for the web. Members and parties: Voteview (UCLA). The 120th Congress uses the 2026 results; the nine states that drew new districts for 2026 (Alabama, California, Florida, Louisiana, North Carolina, Ohio, Tennessee, Texas and Utah) use the U.S. Census Bureau, 2026 TIGER/Line boundaries, trimmed to the shoreline.</p>
       <p><b>Compactness</b> is the Polsby-Popper score, 4π × area ÷ perimeter², measured on each district's shape on the globe. Boundaries are simplified to about 1 km, which smooths coastlines; scores compare well with each other but run a little higher than ones from full-detail maps.</p>
       <p><b>Votes</b>: MIT Election Data and Science Lab, <i>U.S. House 1976–2024</i> (Harvard Dataverse, CC0). Vote share is the Democratic share of Democratic plus Republican votes. The <b>efficiency gap</b> counts each party's "wasted" votes (every vote for a loser, and a winner's votes beyond the half needed) and divides the difference by all votes cast; shown only for states with at least two districts, leaving out uncontested races.</p>
       <p><b>History</b>: Library of Congress and Smithsonian (the 1812 cartoon); the House Historian and U.S. Code (districting laws); Oyez and supremecourt.gov (rulings); the National Constitution Center on <i>Louisiana v. Callais</i>.</p>

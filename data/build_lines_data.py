@@ -29,7 +29,7 @@ for f in sorted(glob.glob(os.path.join(DDIR, "*.json"))):
         cong.setdefault(st, {})[n] = dict(seats=sum(len(p.get("m", [])) for p in ps), pp=med(pp), ppmin=min(pp) if pp else None,
                                          parties=dict(fam), drawn=len(pp), lines=not any(p.get("x") for p in ps))
 
-# the 120th in states with new 2026 maps (no boundaries yet): seats and parties from the 2026 results
+# the 120th in any state missing from 120.json (if build_districts_120.py hasn't run): seats and parties from the 2026 results
 import congress_2026 as C26
 for st, h in C26.HOUSE_120.items():
     if 120 not in cong.get(st, {}):

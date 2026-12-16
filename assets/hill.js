@@ -140,10 +140,9 @@
       if (!v || !v.length) return `<b>${esc(g.name)}</b><br>${S ? "No senators seated" : "No representatives seated"} when the Congress began`;
       if (S) return `<b>${esc(g.name)}</b><br>` + v.map(m => `<span style="color:${col(m[2])}">■</span> ${esc(m[0])} (${esc(m[1])})${m[3] ? ` · ${esc(m[3])}` : ""}`).join("<br>");
       const T = v.reduce((s, p) => s + p[2], 0);
-      return `<b>${esc(g.name)}</b>: ${T} seat${T === 1 ? "" : "s"}<br>` + v.map(p => `<span style="color:${mcol(p[1])}">■</span> ${esc(p[0])}: ${p[2]}`).join("<br>")
-        + (M.newmaps && M.newmaps.includes(g.ab) ? `<br><span class="tsub">New districts for 2026; their boundaries aren't published in this data set yet, so the state is shaded by its delegation.</span>` : ""); };
+      return `<b>${esc(g.name)}</b>: ${T} seat${T === 1 ? "" : "s"}<br>` + v.map(p => `<span style="color:${mcol(p[1])}">■</span> ${esc(p[0])}: ${p[2]}`).join("<br>"); };
     svg.append("g").selectAll("path").data(G).join("path").attr("d", g => g.d)
-      .attr("class", g => g.state ? "stp" : "terr").attr("fill", g => !g.state ? null : S ? fillFor(g.ab) : M.newmaps && M.newmaps.includes(g.ab) && data[g.ab] ? stripes(defs, fam(g.ab)) : "url(#p-none)") // new 2026 maps: no district lines yet, so shade the state by its delegation
+      .attr("class", g => g.state ? "stp" : "terr").attr("fill", g => !g.state ? null : S ? fillFor(g.ab) : "url(#p-none)")
       .on("mousemove", (ev, g) => showTip(ev, tipFor(g))).on("mouseleave", hideTip)
       .on("click", (ev, g) => showTip(ev, tipFor(g)));
     if (!S){ // every House district, colored by the party of its member
@@ -162,7 +161,7 @@
           .on("mousemove", (ev, f) => showTip(ev, dtip(f))).on("mouseleave", hideTip).on("click", (ev, f) => showTip(ev, dtip(f)));
         og.selectAll("path").data(G.filter(g => g.state)).join("path").attr("d", g => g.d);
         const drawn = new Set(F.map(f => f.s));
-        svg.selectAll("path.stp").filter(g => !drawn.has(g.ab)).classed("nodist", true); // e.g. new 2026 maps: hover for the state's breakdown
+        svg.selectAll("path.stp").filter(g => !drawn.has(g.ab)).classed("nodist", true);
         $("#mapCap").textContent = capH + "."; }).catch(() => { $("#mapCap").textContent = "District boundaries for this Congress couldn't load; hover a state for its delegation."; });
     }
     if (!S){ // seat counts on each state
@@ -194,9 +193,9 @@
     $("#mapNote").innerHTML = c.elect
       ? `Not certified${(c.elect.house_uncalled || []).length + (c.elect.senate_uncalled || []).length ? "; states still counting are striped gray for the races not yet called" : "; every race has been called"}. Sources: ${HILLMAP.sources_120.map(([t, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`).join(" · ")}`
       : `Members seated when the Congress began (Voteview); borders as of ${fmt(c.start)}.`;
-    if (!S) $("#mapNote").innerHTML += ` <a href="lines.html#state=NC&congress=${Math.min(n, 119)}">Explore any state's districts, and how they've been drawn, on The Lines →</a>`;
+    if (!S) $("#mapNote").innerHTML += ` <a href="lines.html#state=NC&congress=${n}">Explore any state's districts, and how they've been drawn, on The Lines →</a>`;
     if (!S) $("#mapNote").innerHTML += ` District boundaries: Lewis, DeVine, Pitcher and Martis, <i>Digital Boundary Definitions of United States Congressional Districts, 1789–2012</i> (UCLA), kept current through the 119th Congress. Early states that elected members statewide show as one shape; where districts sent several members, the color is the majority party (gray for a tie).`
-      + (M.newmaps ? ` ${M.newmaps.join(", ")} used new districts in 2026 that aren't published in that data set yet, so each is shaded by its delegation's party split; hover them for their results.` : "");
+      + (c.elect ? " The nine states that drew new districts for 2026 (AL, CA, FL, LA, NC, OH, TN, TX, UT) use the U.S. Census Bureau, 2026 TIGER/Line boundaries." : "");
   }
   $("#cNow").addEventListener("click", () => showCongress(NOW.n));
   $("#cElect") && $("#cElect").addEventListener("click", () => showCongress(ELECT.n));
