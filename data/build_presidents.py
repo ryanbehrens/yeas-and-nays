@@ -101,6 +101,7 @@ def head(title, desc, up, current="presidents", path="/", image="/assets/og/site
       <a href="{up}hill.html"{' aria-current="page"' if current == "hill" else ""}>The Hill</a>
       <a href="{up}lines.html"{' aria-current="page"' if current == "lines" else ""}>The Lines</a>
       <a href="{up}bench.html"{' aria-current="page"' if current == "bench" else ""}>The Bench</a>
+      <a href="{up}ask.html"{' aria-current="page"' if current == "ask" else ""}>Ask</a>
       <span title="Coming soon: discussion and posts">The Floor <i>Soon</i></span>
     </nav>
   </header>

@@ -32,6 +32,7 @@
       <a href="hill.html">The Hill</a>
       <a href="lines.html">The Lines</a>
       <a href="bench.html">The Bench</a>
+      <a href="ask.html" aria-current="page">Ask</a>
       <span title="Coming soon: discussion and posts">The Floor <i>Soon</i></span>
     </nav>
   </header>
@@ -78,6 +79,8 @@
   document.querySelectorAll('.tries button').forEach(function(b){
     b.addEventListener('click',function(){ q.value=b.textContent; form.requestSubmit(); });
   });
+  // A question typed on the home page arrives here; it runs once.
+  var sent=null; try{ sent=sessionStorage.getItem('ask-q'); sessionStorage.removeItem('ask-q'); }catch(err){}
   form.addEventListener('submit',function(e){
     e.preventDefault(); var text=q.value.trim(); if(!text) return;
     go.disabled=true; go.textContent='Looking it up…'; show('Checking the Ledger…', true);
@@ -92,6 +95,7 @@
       .catch(function(){ show('Could not reach the server. Please try again.', true); })
       .then(function(){ go.disabled=false; go.textContent='Ask'; });
   });
+  if(sent){ q.value=sent; form.requestSubmit(); }
 })();
 </script>
 </body>
