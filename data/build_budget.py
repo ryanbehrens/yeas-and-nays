@@ -63,6 +63,7 @@ X_LIMIT = explain("limit", [
 ])
 X_SB = explain("sandbox", [
     "<b>Current law:</b> CBO's projection if nothing changes: no new laws, today's tax rates and tariffs, and programs growing as they're set up to. It's the line to beat.",
+    "<b>Where your savings go:</b> every dollar your plan saves, from cutting or unchecking programs or from raising taxes, automatically goes to borrowing less, which pays down the debt. The <i>Your savings</i> box lets you send part of it back as a tax cut for everyone instead. If your changes cost more than they save, the difference is borrowed and adds to the debt.",
     "<b>Why debt-to-GDP:</b> a growing economy can carry more debt, the way a bigger paycheck can carry a bigger mortgage. If debt grows more slowly than the economy, the ratio falls, and most economists would call that under control.",
     "<b>Interest adds up:</b> every dollar you borrow costs interest next year and every year after, and every dollar you save stops costing interest. That's why small changes look bigger by 2036.",
     "<b>What it leaves out:</b> real tax and spending changes affect the economy, and a sudden big cut or tax increase could slow it. This calculator doesn't model that, so treat big swings as rough.",
@@ -196,7 +197,7 @@ print("built budget.html")
 # ---------------------------------------------------------------------------------------------------------------
 # your-budget.html
 # ---------------------------------------------------------------------------------------------------------------
-DESC2 = ("Balance the federal budget yourself: change what each program gets from 2027 to 2036, cut programs into a pool, add your own, "
+DESC2 = ("Balance the federal budget yourself: change what each program gets from 2027 to 2036, cut programs, add your own, "
          "set taxes and tariffs, and compare your debt with CBO's current-law outlook and typical Republican and Democratic plans.")
 t = [head("Your Budget: balance the federal budget yourself | Yeas and Nays", DESC2, "", current="budget", path="/your-budget",
           image="/assets/og/site.jpg",
@@ -214,10 +215,11 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
     <ol class="bsteps">
       <li><b>Pick a starting point.</b> Start from current law, or load typical Republican or Democratic priorities and change them.</li>
       <li><b>Move the sliders.</b> Each program's slider raises or cuts what it gets every year, as a percent of what current law gives it.</li>
-      <li><b>Uncheck what you'd stop funding.</b> Its money goes in your pool. The pool pays for your own items first; split the rest between tax cuts and paying down debt.</li>
+      <li><b>Uncheck what you'd stop funding.</b> All of its money counts as savings.</li>
       <li><b>Add your own items.</b> Name a program and what it costs per year, like border security or child care.</li>
-      <li><b>Set taxes and tariffs.</b> Bring in more or less from each source, or try a national lottery.</li>
-      <li><b>Watch the result.</b> The goal: by 2036, debt is a smaller share of the economy than it is today. The box at the top tells you how you're doing.</li>
+      <li><b>Set taxes and tariffs.</b> Bring in more or less from each source, or try a national lottery. Open <i>Taxes on the highest earners</i> to raise or lower top tax rates, add a surtax on high incomes, or change the rates on investment income and corporate profits.</li>
+      <li><b>Decide where your savings go.</b> Every dollar you save pays down the debt automatically. In <i>Your savings</i> you can send part of it back as a tax cut for everyone instead.</li>
+      <li><b>Watch the result.</b> The boxes at the top show, in dollars, how much your changes save or put you in the red, this year and over ten years. The goal: by 2036, debt is a smaller share of the economy than it is today.</li>
     </ol>
   </section>
 
@@ -239,11 +241,11 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
       <div class="sside">
         <div class="card">
           <h3>Spending, per year</h3>
-          <p class="cap">Slide to change a program from its current-law path. Uncheck to stop funding it; its money goes in your pool.</p>
+          <p class="cap">Slide to change a program from its current-law path. Uncheck to stop funding it. Dollar amounts are for fiscal 2027: green saves money, red costs money.</p>
           <div id="sSpend"></div>
           <div class="sadd">
             <h3>Your own items</h3>
-            <p class="cap">New spending, in today's dollars per year (grows with the economy). Your pool pays for these first.</p>
+            <p class="cap">New spending, in today's dollars per year (grows with the economy).</p>
             <div id="sCustom"></div>
             <form id="sAddForm" class="saddrow"><input id="sAddName" placeholder="e.g. Border security, Child care" aria-label="New item name" maxlength="60" required><input id="sAddAmt" type="number" min="1" max="3000" step="1" placeholder="$ billions" aria-label="Billions of dollars per year" required><button type="submit" class="pbtn">Add</button></form>
           </div>
@@ -253,6 +255,11 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
           <p class="cap">Change how much each source brings in. Rates aren't modeled: +10% means 10% more money from that source.</p>
           <div id="sRev"></div>
           <label class="bcheck slot"><input type="checkbox" id="sLottery"> Start a national lottery <span class="m" id="sLotAmt"></span></label>
+          <details class="srich" id="sRichBox">
+            <summary>Taxes on the highest earners <span class="m" id="sRichSum"></span></summary>
+            <p class="cap">Change tax rates directly, in percentage points. Estimates are the Joint Committee on Taxation's, from CBO's December 2026 options report, for a 2-point change; other sizes are scaled from that, so big changes are rougher. These add to the sliders above.</p>
+            <div id="sRich"></div>
+          </details>
         </div>
         <div class="card spool" id="sPool"></div>
         <button type="button" class="pbtn" id="sReset">Start over</button>
@@ -269,7 +276,7 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
   <section id="method" class="block">
     <div class="method"><b>How this works.</b>
       <p><b>Current law</b>: Congressional Budget Office, <i>The Budget and Economic Outlook: 2026 to 2036</i> (February 2026), starting from Treasury's actual spending, revenue and debt for fiscal 2026. See <a href="budget.html#method">The Budget</a> for how each category's path is built.</p>
-      <p><b>The math</b>: your percent changes apply to each year's current-law amount from fiscal 2027 on. Money from unchecked programs goes in a pool that pays for your own items first; you choose how much of the rest pays down debt or goes back as tax cuts. Extra interest each year is CBO's average interest rate times the extra debt at the end of the year before. A national lottery is assumed to keep what all state lotteries kept in 2024 (U.S. Census Bureau), growing with the economy; in practice it would compete with them.</p>
+      <p><b>The math</b>: your percent changes apply to each year's current-law amount from fiscal 2027 on. Your savings each year are what your cuts, unchecked programs, tax increases and lottery bring in, minus what your new spending and tax cuts cost. Savings pay down debt unless you send a share back as a tax cut for everyone; a shortfall is borrowed. The tax rate levers use the Joint Committee on Taxation's estimates in CBO's <i>Options for Reducing the Deficit: 2027 to 2036</i> (December 2026), scaled per percentage point and spread over the years in line with that tax's current-law path. Extra interest each year is CBO's average interest rate times the extra debt at the end of the year before. A national lottery is assumed to keep what all state lotteries kept in 2024 (U.S. Census Bureau), growing with the economy; in practice it would compete with them.</p>
       <p><b>Party plans</b>: positions from the 2024 Republican and Democratic platforms (The American Presidency Project, UC Santa Barbara). The percentage sizes are this site's illustration of each platform's direction, not either party's official budget, and neither party has published a full 10-year budget with these numbers.</p>
     </div>
   </section>

@@ -407,28 +407,38 @@
     const base = (k, y) => P.outlays[k][pi(y)], baseR = (k, y) => P.revenue[k][pi(y)];
     const baseDef = y => sum(RK.map(k => baseR(k, y))) - sum(FK.map(k => base(k, y)));
     const lotteryAmt = y => P.lottery.net * P.gdp[pi(y)] / P.lottery.gdp_base;
-    const blank = () => ({spend: Object.fromEntries(SF.map(f => [f.key, {on: true, pct: 0}])), rev: Object.fromEntries(RK.map(k => [k, 0])), lottery: false, custom: [], tax: 0});
+    const TO = B.taxopts || [];
+    const blank = () => ({spend: Object.fromEntries(SF.map(f => [f.key, {on: true, pct: 0}])), rev: Object.fromEntries(RK.map(k => [k, 0])), rich: Object.fromEntries(TO.map(o => [o.key, 0])), lottery: false, custom: [], tax: 0});
+    // A tax-rate lever's revenue in year y for v points: CBO's 10-year estimate per point, spread in line with the tax it changes.
+    const baseSum = k => sum(SY.map(y => baseR(k, y)));
+    const richAmt = (o, v, y) => v * o.ten_year / o.scored * baseR(o.base, y) / baseSum(o.base);
     const fromParty = p => { const s = blank(), pt = B.parties[p]; Object.entries(pt.spend).forEach(([k, v]) => { if (s.spend[k]) s.spend[k].pct = v; }); Object.entries(pt.rev).forEach(([k, v]) => s.rev[k] = v); return s; };
     const KEY = "yn-budget-plan-v1";
     let S, preset = "base", chartMode = "lines";
-    try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved && saved.plan && saved.plan.spend){ S = Object.assign(blank(), saved.plan); SF.forEach(f => { if (!S.spend[f.key]) S.spend[f.key] = {on: true, pct: 0}; }); preset = saved.preset || "edited"; } } catch (e) {}
+    try { const saved = JSON.parse(localStorage.getItem(KEY) || "null"); if (saved && saved.plan && saved.plan.spend){ S = Object.assign(blank(), saved.plan); S.rich = Object.assign(blank().rich, saved.plan.rich || {}); SF.forEach(f => { if (!S.spend[f.key]) S.spend[f.key] = {on: true, pct: 0}; }); preset = saved.preset || "edited"; } } catch (e) {}
     if (!S) S = blank();
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify({plan: S, preset})); } catch (e) {} };
 
     function run(plan){
       const g0 = P.gdp[pi(Y0)];
-      let gap = 0; const r = {years: [Y0], debt: [P.debt[pi(Y0)]], ratio: [P.debt[pi(Y0)] / g0 * 100], def: [baseDef(Y0)], interest: [base("interest", Y0)], pool: [], custom: [], taxcut: []};
+      let gap = 0; const r = {years: [Y0], debt: [P.debt[pi(Y0)]], ratio: [P.debt[pi(Y0)] / g0 * 100], def: [baseDef(Y0)], interest: [base("interest", Y0)],
+        cuts: [], more: [], taxUp: [], taxDown: [], saved: [], taxcut: [], pool: [], custom: []};
       SY.forEach(y => {
-        const pool = sum(SF.filter(f => !plan.spend[f.key].on).map(f => base(f.key, y)));
-        const custom = sum(plan.custom.filter(c => c.on).map(c => c.amt * P.gdp[pi(y)] / g0));
-        const left = Math.max(0, pool - custom), taxcut = left * plan.tax / 100;
-        const dS = sum(SF.filter(f => plan.spend[f.key].on).map(f => base(f.key, y) * plan.spend[f.key].pct / 100)) - pool + custom;
-        const dR = sum(RK.map(k => baseR(k, y) * plan.rev[k] / 100)) - taxcut + (plan.lottery ? lotteryAmt(y) : 0);
+        // Each change against current law, in billions: + saves money, − costs money.
+        let cuts = 0, more = 0, taxUp = 0, taxDown = 0;
+        SF.forEach(f => { const s = plan.spend[f.key], b = base(f.key, y);
+          if (!s.on) cuts += b; else { const d = b * s.pct / 100; d < 0 ? cuts -= d : more += d; } });
+        const custom = sum(plan.custom.filter(c => c.on).map(c => c.amt * P.gdp[pi(y)] / g0)); more += custom;
+        RK.forEach(k => { const d = baseR(k, y) * plan.rev[k] / 100; d > 0 ? taxUp += d : taxDown -= d; });
+        TO.forEach(o => { const d = richAmt(o, plan.rich[o.key] || 0, y); d > 0 ? taxUp += d : taxDown -= d; });
+        if (plan.lottery) taxUp += lotteryAmt(y);
+        const net = cuts - more + taxUp - taxDown, taxcut = Math.max(0, net) * plan.tax / 100, saved = net - taxcut;
         const xi = Math.max(-base("interest", y), P.rate[pi(y)] / 100 * gap);
-        gap += dS - dR + xi;
+        gap += -saved + xi;
         const debt = P.debt[pi(y)] + gap;
-        r.years.push(y); r.debt.push(debt); r.ratio.push(debt / P.gdp[pi(y)] * 100); r.def.push(baseDef(y) - dS + dR - xi); r.interest.push(base("interest", y) + xi);
-        r.pool.push(pool); r.custom.push(custom); r.taxcut.push(taxcut);
+        r.years.push(y); r.debt.push(debt); r.ratio.push(debt / P.gdp[pi(y)] * 100); r.def.push(baseDef(y) + saved - xi); r.interest.push(base("interest", y) + xi);
+        r.cuts.push(cuts); r.more.push(more); r.taxUp.push(taxUp); r.taxDown.push(taxDown + taxcut); r.saved.push(saved); r.taxcut.push(taxcut);
+        r.pool.push(sum(SF.filter(f => !plan.spend[f.key].on).map(f => base(f.key, y)))); r.custom.push(custom);
       });
       return r;
     }
@@ -439,11 +449,15 @@
     function buildControls(){
       $("#sSpend").innerHTML = SF.map(f => { const s = S.spend[f.key]; return `<div class="srow${s.on ? "" : " off"}" data-k="${f.key}">
         <label class="sname"><input type="checkbox" ${s.on ? "checked" : ""} data-on="${f.key}"><i class="sw" style="background:${col(f.key)}"></i><span>${esc(short(f.label))}</span></label>
-        <input type="range" min="-50" max="50" step="1" value="${s.pct}" data-pct="${f.key}" aria-label="${esc(short(f.label))}: percent change" ${s.on ? "" : "disabled"}>
+        <input type="range" min="-100" max="100" step="1" value="${s.pct}" data-pct="${f.key}" aria-label="${esc(short(f.label))}: percent change" ${s.on ? "" : "disabled"}>
         <span class="sval" id="sv-${f.key}"></span></div>`; }).join("");
       $("#sRev").innerHTML = RV.map(r => `<div class="srow" data-r="${r.key}"><label class="sname"><i class="sw" style="background:${col(r.key)}"></i><span>${esc(short(r.label))}</span></label>
-        <input type="range" min="${r.key === "customs" ? -100 : -50}" max="${r.key === "customs" ? 200 : 50}" step="1" value="${S.rev[r.key]}" data-rev="${r.key}" aria-label="${esc(short(r.label))}: percent change">
+        <input type="range" min="-100" max="${r.key === "customs" ? 200 : 100}" step="1" value="${S.rev[r.key]}" data-rev="${r.key}" aria-label="${esc(short(r.label))}: percent change">
         <span class="sval" id="rv-${r.key}"></span></div>`).join("");
+      $("#sRich").innerHTML = TO.map(o => `<div class="srow rich" data-o="${o.key}"><label class="sname" for="ro-${o.key}"><span>${esc(o.label)}</span></label>
+        <input type="range" id="ro-${o.key}" min="${o.min}" max="${o.max}" step="1" value="${S.rich[o.key] || 0}" data-rich="${o.key}" aria-label="${esc(o.label)}: change in percentage points">
+        <span class="sval" id="ov-${o.key}"></span><p class="cap">${esc(o.about)} <a href="${esc(o.url)}" rel="noopener">CBO estimate</a>: ${fmtB(o.ten_year / o.scored)} over ten years for each point.</p></div>`).join("");
+      if (TO.some(o => S.rich[o.key])) $("#sRichBox").open = true;
       $("#sLottery").checked = !!S.lottery;
       $("#sLotAmt").textContent = `about ${fmtB(lotteryAmt(SY[0]), 0)} a year, if it kept what all state lotteries keep`;
       drawCustom();
@@ -453,25 +467,35 @@
         <span class="sval">${fmtB(c.amt)}/yr</span><button type="button" class="pbtn sm" data-del="${i}" aria-label="Remove ${esc(c.name)}">Remove</button></div>`).join("")
         || `<p class="note">None yet.</p>`;
     }
+    const pts = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v) + (Math.abs(v) === 1 ? " point" : " points");
+    const chg = d => Math.abs(d) < 0.05 ? `<span class="m">no change</span>` : d > 0 ? `<span class="sv-save">saves ${axB(d)}</span>` : `<span class="sv-cost">costs ${axB(-d)}</span>`;
     function labels(){
       const y1 = SY[0];
-      SF.forEach(f => { const s = S.spend[f.key], v = base(f.key, y1) * (1 + s.pct / 100);
-        $("#sv-" + f.key).textContent = s.on ? `${pctTxt(s.pct)} · ${axB(v)}` : `Off · ${axB(base(f.key, y1))} to pool`;
+      SF.forEach(f => { const s = S.spend[f.key], b = base(f.key, y1);
+        $("#sv-" + f.key).innerHTML = s.on ? `<b>${pctTxt(s.pct)}</b>${s.pct ? chg(-b * s.pct / 100) : `<span class="m">${axB(b)}</span>`}` : `<b>Off</b>${chg(b)}`;
         const row = document.querySelector(`.srow[data-k="${f.key}"]`); row.classList.toggle("off", !s.on); row.querySelector("input[type=range]").disabled = !s.on; });
-      RK.forEach(k => $("#rv-" + k).textContent = `${pctTxt(S.rev[k])} · ${axB(baseR(k, y1) * (1 + S.rev[k] / 100))}`);
+      RK.forEach(k => { const b = baseR(k, y1); $("#rv-" + k).innerHTML = `<b>${pctTxt(S.rev[k])}</b>${S.rev[k] ? chg(b * S.rev[k] / 100) : `<span class="m">${axB(b)}</span>`}`; });
+      let richTot = 0;
+      TO.forEach(o => { const v = S.rich[o.key] || 0, d = richAmt(o, v, y1); richTot += d; $("#ov-" + o.key).innerHTML = `<b>${pts(v)}</b>${chg(d)}`; });
+      $("#sRichSum").textContent = Math.abs(richTot) < 0.05 ? "" : richTot > 0 ? `brings in ${axB(richTot)} in FY${y1}` : `costs ${axB(-richTot)} in FY${y1}`;
     }
     function markEdited(){ preset = "edited"; segSet("sPreset", "p", "__"); $("#sParty").hidden = true; }
 
     $("#sSpend").addEventListener("input", e => { const t = e.target;
       if (t.dataset.pct){ S.spend[t.dataset.pct].pct = +t.value; } else if (t.dataset.on){ S.spend[t.dataset.on].on = t.checked; } else return;
       markEdited(); update(); });
+    $("#sRich").addEventListener("input", e => { const t = e.target; if (!t.dataset.rich) return; S.rich[t.dataset.rich] = +t.value; markEdited(); update(); });
     $("#sRev").addEventListener("input", e => { const t = e.target; if (!t.dataset.rev) return; S.rev[t.dataset.rev] = +t.value; markEdited(); update(); });
     $("#sLottery").addEventListener("change", e => { S.lottery = e.target.checked; markEdited(); update(); });
     $("#sCustom").addEventListener("click", e => { const d = e.target.closest("[data-del]"); if (d){ S.custom.splice(+d.dataset.del, 1); drawCustom(); markEdited(); update(); } });
     $("#sCustom").addEventListener("change", e => { const t = e.target; if (t.dataset.con == null) return; S.custom[+t.dataset.con].on = t.checked; markEdited(); update(); });
     $("#sAddForm").addEventListener("submit", e => { e.preventDefault(); const n = $("#sAddName").value.trim(), a = +$("#sAddAmt").value;
       if (!n || !(a > 0)) return; S.custom.push({name: n.slice(0, 60), amt: Math.min(a, 3000), on: true}); $("#sAddName").value = ""; $("#sAddAmt").value = ""; drawCustom(); markEdited(); update(); });
-    $("#sPool").addEventListener("input", e => { if (e.target.id !== "sTax") return; S.tax = +e.target.value; markEdited(); update(); });
+    $("#sPool").innerHTML = `<h3>Your savings</h3><p id="sSavHead"></p>
+      <label class="stax" id="sSplit"><span id="sSplitTxt"></span>
+      <input type="range" id="sTax" min="0" max="100" step="5" value="${S.tax}" aria-label="Share of your savings returned as a tax cut for everyone"></label>
+      <p class="note">Savings pay down the debt automatically. Slide right to send part back as a tax cut for everyone instead.</p>`;
+    $("#sTax").addEventListener("input", e => { S.tax = +e.target.value; markEdited(); update(); });
     $("#sReset").addEventListener("click", () => { S = blank(); preset = "base"; segSet("sPreset", "p", "base"); $("#sParty").hidden = true; buildControls(); update(); });
     segOn("sPreset", "p", p => { preset = p; S = p === "base" ? blank() : fromParty(p); buildControls(); party(); update(); });
     $("#sCompare").addEventListener("change", () => update());
@@ -518,12 +542,23 @@
     function update(){
       CUR = run(S); labels(); save();
       const n = CUR.years.length - 1, y1 = SY[0], yN = SY[SY.length - 1];
-      const pool = CUR.pool[0], cust = CUR.custom[0];
-      $("#sPool").innerHTML = pool > 0 || cust > 0 ? `<h3>Your pool</h3>
-        <p>Unchecked programs free up <b>${fmtB(pool)}</b> in FY${y1}. Your own items use <b>${fmtB(Math.min(pool, cust))}</b>${cust > pool ? `, and the other ${fmtB(cust - pool)} they cost is borrowed` : ""}.</p>
-        ${pool > cust ? `<label class="stax"><span>Of the ${fmtB(pool - cust)} left: <b>${S.tax}%</b> back as tax cuts, <b>${100 - S.tax}%</b> to pay down debt</span>
-        <input type="range" id="sTax" min="0" max="100" step="5" value="${S.tax}" aria-label="Share of the pool returned as tax cuts"></label>` : ""}`
-        : `<h3>Your pool</h3><p class="note">Uncheck a program to move its money here. Then pay for your own items with it, cut taxes, or pay down debt.</p>`;
+      // Your savings: drawn once (so the slider isn't replaced while it's being dragged), then its numbers are filled in.
+      const net1 = CUR.saved[0] + CUR.taxcut[0], netT = sum(CUR.saved) + sum(CUR.taxcut);
+      $("#sSavHead").innerHTML = net1 >= 0.05 ? `Your changes save <b class="sv-save">${fmtB(net1)}</b> in FY${y1} and ${fmtB(netT)} over ten years.`
+        : net1 <= -0.05 ? `Your changes cost <b class="sv-cost">${fmtB(-net1)}</b> more than they save in FY${y1}. That's borrowed, so it adds to the debt.`
+        : `No changes yet. Anything you save will show up here.`;
+      $("#sSplit").hidden = !(net1 >= 0.05);
+      $("#sSplitTxt").innerHTML = `<b>${100 - S.tax}%</b> pays down debt${S.tax < 100 ? ` (${fmtB(CUR.saved[0])})` : ""} · <b>${S.tax}%</b> back as a tax cut for everyone${S.tax > 0 ? ` (${fmtB(CUR.taxcut[0])})` : ""}`;
+      if (+$("#sTax").value !== S.tax) $("#sTax").value = S.tax;
+      // The ledger: what each kind of change does, in dollars.
+      const T = k => sum(CUR[k]), line = (lab, a1, aT, sign) => `<div class="lgrow"><span>${lab}</span><b class="${a1 < 0.05 ? "m" : sign > 0 ? "sv-save" : "sv-cost"}">${a1 < 0.05 ? "—" : (sign > 0 ? "+" : "−") + axB(a1)}</b><span class="m">${aT < 0.05 ? "—" : (sign > 0 ? "+" : "−") + axB(aT)}</span></div>`;
+      const s1 = CUR.saved[0], sT = sum(CUR.saved);
+      const ledger = `<div class="sledger"><div class="lgnet ${s1 >= 0.05 ? "save" : s1 <= -0.05 ? "cost" : ""}">
+          <span class="lab">FY${y1}, against current law</span><span class="val">${s1 >= 0.05 ? "Saving " + fmtB(s1) : s1 <= -0.05 ? "In the red " + fmtB(-s1) : "No change yet"}</span>
+          <span class="sub">${Math.abs(sT) < 0.05 ? "Move a slider to start" : (sT > 0 ? "Saving " : "In the red ") + fmtB(Math.abs(sT)) + ` over FY${y1}–${yN}` + (sT > 0 ? ", all paying down debt" : ", all borrowed")}</span></div>
+        <div class="lgrows"><div class="lgrow hd"><span></span><span>FY${y1}</span><span>10 years</span></div>
+          ${line("Spending cuts", CUR.cuts[0], T("cuts"), 1)}${line("New spending", CUR.more[0], T("more"), -1)}
+          ${line("Tax increases", CUR.taxUp[0], T("taxUp"), 1)}${line("Tax cuts", CUR.taxDown[0], T("taxDown"), -1)}</div></div>`;
       const r0 = CUR.ratio[0], rN = CUR.ratio[n], bN = BASE.ratio[n], tenDef = sum(CUR.def.slice(1)), baseTen = sum(BASE.def.slice(1));
       const bal = CUR.years.find((y, i) => i > 0 && CUR.def[i] >= 0);
       // A party preset gets a plain description, not a grade: its sizes are this site's illustration, not the party's own budget.
@@ -532,7 +567,7 @@
         : rN < bN - .05 ? ["mid", `Better than current law, but debt still grows faster than the economy: ${rN.toFixed(0)}% of GDP in ${yN}, up from ${r0.toFixed(0)}% today.`]
         : rN > bN + .05 ? ["bad", `Worse than current law: debt reaches ${rN.toFixed(0)}% of GDP in ${yN}, versus ${bN.toFixed(0)}% under current law.`]
         : ["mid", `This is current law: debt grows from ${r0.toFixed(0)}% of GDP today to ${bN.toFixed(0)}% in ${yN}. Try to bend that line down.`];
-      $("#sScore").innerHTML = `<p class="verdict v-${verdict[0]}">${verdict[1]}${bal ? ` First balanced budget: FY${bal}.` : ""}</p><div class="tiles">` + tiles([
+      $("#sScore").innerHTML = ledger + `<p class="verdict v-${verdict[0]}">${verdict[1]}${bal ? ` First balanced budget: FY${bal}.` : ""}</p><div class="tiles">` + tiles([
         [`Debt in ${yN}`, fmtB(CUR.debt[n]), diff(CUR.debt[n] - BASE.debt[n], true)],
         [`Debt-to-GDP in ${yN}`, rN.toFixed(0) + "%", `Today ${r0.toFixed(0)}% · current law ${bN.toFixed(0)}%`],
         [`Deficits, FY${y1}–${yN}`, fmtB(-tenDef), diff(baseTen - tenDef, true)],

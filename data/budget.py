@@ -92,6 +92,33 @@ DEBT_LIMIT_NOW = {"date": "2026-11-30", "limit_mil": 41103995.660231, "subject_m
 LOTTERY = {"year": 2024, "sales": 104.7, "prizes": 70.2, "net": 34.5, "states": 45, "net_2008": 20.6,
            "url": "https://www.census.gov/library/stories/2026/04/state-lottery-ticket-sales-soar.html"}
 
+# Taxes on high earners and corporations, for the "Taxes on the highest earners" levers in Your Budget. CBO, Options for
+# Reducing the Deficit: 2027 to 2036 (December 2026), estimates by the Joint Committee on Taxation. Each option CBO scored
+# is a 2-percentage-point change taking effect January 2027; "ten_year" is its 2027-2036 revenue gain in billions and
+# "first_year" its 2027 gain. The sandbox scales each one in a straight line per point (so 1 point = half the estimate)
+# and spreads the ten-year total over the years in line with the revenue source named in "base". Big changes are rougher:
+# people change how and when they take income when rates move a lot, and CBO's estimates are for 2 points only.
+TAX_OPTIONS = [
+    {"key": "top_rate", "base": "individual", "label": "Top two income tax brackets (35% and 37%)", "unit": "points",
+     "min": -5, "max": 10, "scored": 2, "ten_year": 353.3, "first_year": 24.5,
+     "about": "The rates on the highest slices of income, about $250,000 and up for single filers.",
+     "url": "https://www.cbo.gov/budget-options/62984"},
+    {"key": "surtax", "base": "individual", "label": "Surtax on income over $300,000 ($600,000 for couples)", "unit": "points",
+     "min": 0, "max": 10, "scored": 2, "ten_year": 455.4, "first_year": None,
+     "about": "An extra tax on adjusted gross income above the threshold, on top of regular rates.",
+     "url": "https://www.cbo.gov/budget-options/62985"},
+    {"key": "capgains", "base": "individual", "label": "Capital gains and dividends (top rate 20%)", "unit": "points",
+     "min": -5, "max": 10, "scored": 2, "ten_year": 129.0, "first_year": 2.6,
+     "about": "Tax on profits from selling stock and other investments held over a year, and on most dividends. Most of it is paid by high earners.",
+     "url": "https://www.cbo.gov/budget-options/62992"},
+    {"key": "corp_rate", "base": "corporate", "label": "Corporate income tax rate (now 21%)", "unit": "points",
+     "min": -6, "max": 7, "scored": 2, "ten_year": 309.8, "first_year": 18.1,
+     "about": "The rate on corporate profits. Economists generally find it falls mostly on shareholders, and partly on workers.",
+     "url": "https://www.cbo.gov/budget-options/62998"},
+]
+TAX_OPTIONS_REPORT = {"title": "CBO, Options for Reducing the Deficit: 2027 to 2036 (December 2026)",
+                      "url": "https://www.cbo.gov/system/files/2026-12/62259-budget-options.pdf"}
+
 # ---------------------------------------------------------------------------------------------------------------
 # The debt limit. 1940-2004: OMB Historical Tables, Table 7.3 "Statutory Limits on Federal Debt: 1940-Current"
 # (FY2006 Budget, U.S. Government Printing Office, https://www.govinfo.gov/content/pkg/BUDGET-2006-TAB/html/BUDGET-2006-TAB-9-3.htm).
