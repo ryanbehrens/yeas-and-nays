@@ -1,7 +1,7 @@
 """Data for The Budget (budget.html): spending categories, the debt limit's history, CBO's 10-year baseline and the
-typical party settings for the balance-the-budget mode. Built into assets/budget-data.js by data/build_budget.py.
+typical party settings for the balance-the-budget mode. Built into assets/budget-data.js by data/build_budget_data.py.
 
-Everything is keyed so a state can be added later as another "level" next to "us" (see build_budget.py).
+Everything is keyed so a state can be added later as another "level" next to "us" (see build_budget_data.py).
 Sources are listed next to each block and in data/raw/budget/SOURCES.txt.
 """
 
@@ -49,7 +49,7 @@ REVENUES = [
 # CBO, The Budget and Economic Outlook: 2026 to 2036 (February 2026), Table 1-1 and table 1-3, billions of dollars,
 # fiscal years. https://www.cbo.gov/publication/61882 (report PDF: https://www.cbo.gov/system/files/2026-02/61882-Outlook-2026.pdf)
 # The split of mandatory and discretionary spending into programs is given for 2025, 2026, 2027 and 2036 only; for
-# 2028-2035 build_budget.py fills it in by moving each program's share of its total in a straight line from 2027 to
+# 2028-2035 build_budget_data.py fills it in by moving each program's share of its total in a straight line from 2027 to
 # 2036. Replace with CBO's 10-year budget projections spreadsheet when it can be downloaded.
 # ---------------------------------------------------------------------------------------------------------------
 CBO_YEARS = list(range(2025, 2037))

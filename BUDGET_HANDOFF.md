@@ -1,6 +1,6 @@
 # Handoff: The Budget section (federal spending, revenue and debt)
 
-**Branch:** `federal-budget` (work in progress, not merged; no pull request yet).
+**Branch:** `federal-budget` (work in progress, not merged).
 **Started:** 2026-12-17, in a Claude cloud session. Keep this file updated as work moves on, and delete it (and its README link) in the PR that finishes the feature.
 
 If you're Claude on Ryan's desktop: read this whole file, run `git checkout federal-budget && git pull`, then pick up at **Next steps**. Ask Ryan about anything under **Choices for Ryan** before building it a different way.
@@ -24,45 +24,48 @@ If you're Claude on Ryan's desktop: read this whole file, run `git checkout fede
 ### Lottery (accuracy note)
 The federal government runs no lottery. Lotteries are state money (about 45 states plus DC). The federal government only taxes winnings, and that sits inside individual income taxes, not reported on its own. Plan: say this plainly on the page; show lottery in the future state view; in the sandbox offer a clearly labeled **hypothetical national lottery** lever whose size is pegged to what all state lotteries together send their governments each year (Census, Annual Survey of State Government Finances), not a made-up number.
 
-## Data sources (official, record each in code and in `data/raw/budget/SOURCES.txt`)
+## Data sources (all recorded in `data/budget.py` and `data/raw/budget/SOURCES.txt`)
 | What | Source | Status |
 |---|---|---|
-| Outlays by function and receipts by source, FY2015 to FY2026 | Treasury Fiscal Data API, Monthly Treasury Statement Table 9 (`mts_table_9`), September record of each year, `current_fytd_rcpt_outly_amt`. Example: `https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_9?filter=record_date:eq:2025-09-30&page[size]=100` | Reachable. FY2025 read: outlays $7,009.97B, receipts $5,234.62B, customs duties $194.87B (FY2024: $77.04B). |
-| Outlays by function back to 1940 | OMB Historical Tables FY2027, Table 3.1 `https://www.whitehouse.gov/wp-content/uploads/2026/04/hist03z1_fy2027.xlsx` (and 3.2 for subfunctions) | Not downloadable from the cloud session (network blocks whitehouse.gov; xlsx can't be read through the web reader). **Download on desktop.** |
-| Receipts by source back to 1934 | OMB Table 2.1 `.../hist02z1_fy2027.xlsx`; excise and customs detail in 2.4 and 2.5 | Same: download on desktop. |
-| Totals, deficits | OMB Table 1.1 `.../hist01z1_fy2027.xlsx`; the repo already has `data/raw/deficit_millions.csv`, `debt.csv`, `gdp_dollars.csv`, `cpi.csv`, `population.csv` (used by the Ledger) | Repo data present through 2025. |
-| Debt limit history | OMB Table 7.3 "Statutory limits on federal debt: 1940-current" `.../hist07z3_fy2027.xlsx`; recent changes from Treasury's debt limit page and the laws (Fiscal Responsibility Act 2023; the July 4, 2025 reconciliation act raised it by $5 trillion) | Download 7.3 on desktop; check recent changes against the laws. |
-| 10-year projections | CBO, The Budget and Economic Outlook: 2026 to 2036, data files at `https://www.cbo.gov/data/budget-economic-data` (10-year budget projections, revenue projections) | Download on desktop. |
-| Party positions | 2024 Republican Party platform; 2024 Democratic Party platform; for magnitudes, documented proposals (e.g. Treasury Green Book estimates for Democratic tax proposals, Republican Study Committee budget for Republican spending proposals) | To read and cite. |
-| State lotteries | Census, Annual Survey of State Government Finances (lottery proceeds) | To fetch. |
+| Outlays by function and receipts by source, FY2014 to FY2026 | Treasury Fiscal Data API, Monthly Treasury Statement Table 9, September record of each year | **Done:** `data/raw/budget/mts_table9_september.json`. Every year's categories add up to Treasury's totals to the cent. FY2026: outlays $7,395.8B, receipts $5,403.3B, tariffs $173.2B (FY2025 $194.9B, FY2024 $77.0B). No September 2014 record exists, so history starts at FY2014. |
+| Outlays by function and receipts by source before FY2014 | OMB Historical Tables FY2027 (Tables 3.2, 2.1, 2.5) in `https://www.whitehouse.gov/wp-content/uploads/2026/04/hist_fy2027.zip` | **Not done.** The cloud session can't download from whitehouse.gov or read xlsx. **Do this on desktop:** export to `data/raw/budget/omb_history.csv` with columns `year,key,millions` (keys as in `FUNCTIONS`/`REVENUES` in `data/budget.py`); `build_budget_data.py` already adds those years ahead of 2014. |
+| 10-year projections | CBO, Budget and Economic Outlook 2026 to 2036 (Feb 2026), Tables 1-1 and 1-3, typed into `CBO` and `CBO_PROGRAMS` in `data/budget.py` | **Done.** CBO's program split is only given for 2025, 2026, 2027 and 2036; 2028-2035 shares are interpolated in a straight line. Optional upgrade on desktop: replace with CBO's 10-year projections spreadsheet from `https://www.cbo.gov/data/budget-economic-data`. |
+| Debt limit history | OMB Table 7.3 (FY2006 Budget, govinfo) for 1940-2005; the laws for later changes, checked against Treasury's Monthly Statement of the Public Debt (`data/raw/budget/mspd_statutory_debt_limit.csv`) | **Done:** 105 changes, 1917 to the July 4, 2025 law ($41.104T). Room left on Nov 30, 2026: $399.5B. |
+| Debt held by the public, FY2026 end | Treasury Debt to the Penny, 2026-09-30 | **Done:** $32.43T (total debt $40.17T). |
+| Party positions | 2024 Republican and Democratic platforms (American Presidency Project, UCSB) | **Done:** quotes in `PARTIES` in `data/budget.py`. Sizes are illustrative and chosen by this site (see Choices for Ryan). |
+| State lotteries | Census, Annual Survey of State Government Finances, FY2024 | **Done:** sales $104.7B, prizes $70.2B, kept $34.5B, 45 states. |
 
-All OMB links are listed on `https://www.whitehouse.gov/omb/budget/historical-tables/`. The whole set is one zip: `https://www.whitehouse.gov/wp-content/uploads/2026/04/hist_fy2027.zip`.
+## How the code is laid out
+- `data/budget.py`: all hand-entered data with sources (categories, CBO baseline, debt limit list, party presets, lottery).
+- `data/build_budget_data.py` → `assets/budget-data.js` (`window.BUDGET = {levels: {us: {...}}, functions, groups, revenues, parties, party_url, lottery}`). Builds the 2026-2036 projection: each category grows at its CBO group's rate, scaled so totals match CBO; revenue follows CBO's lines; debt starts at Treasury's actual FY2026 debt and follows CBO's path.
+- `data/build_budget.py` → `budget.html` (uses `head()`/`FOOT` from `data/build_presidents.py`).
+- `assets/budget.js`: every chart and the sandbox (d3 7.9.0 from cdnjs). Styles at the end of `assets/site.css` under `/* The Budget */`.
+- "The Budget" is in the menu of every page (`head()` in `data/build_presidents.py`, plus the hand-written pages: index.html, app/app.html, ask.html, evals.html, american-ledger.html).
+- Sitemap, `sw.js` cache (v6) and README updated.
+- **States later:** everything in `budget.js` reads one level (`const LV = B.levels.us`). A state needs `B.levels.<code>` with the same shape plus a picker that sets `LV`; its own lottery goes in its revenue.
 
-## Plan for the code (matches how the repo builds other sections)
-- `data/build_budget.py` writes `budget.html` with `head()`/`FOOT` from `data/build_presidents.py`, like `data/build_lines.py` does for The Lines.
-- `data/build_budget_data.py` reads `data/raw/budget/` (OMB xlsx or CSVs exported from them, plus the Fiscal Data JSON) and writes `assets/budget-data.js` (`window.BUDGET = {levels: {us: {...}}, sources: [...]}`).
-- `assets/budget.js`: charts with d3 7.9.0 from cdnjs (same as lines.js), styles appended to `assets/site.css` under `/* The Budget */`.
-- Add "The Budget" to the nav in `head()` (data/build_presidents.py) and to `app/app.html`, rebuild every page that uses the nav, add the page to `data/build_sitemap.py` and `sw.js` (bump the cache version).
-- Sections on the page: tiles (latest year spending, revenue, deficit, debt, debt limit); Where the money goes; Spending over time; Where the money comes from (tariffs called out); The debt limit; Your budget (toggle, checklist, pool, custom boxes, revenue levers, party presets, 10-year projection); How this works / sources.
-- Sandbox math: start from the CBO baseline by category for each year; user changes apply as % or $ per year; deficit = outlays - revenues; interest recalculated from average rate on debt (CBO's projected rate) so savings compound; show debt held by the public and debt-to-GDP against the baseline line.
+### Sandbox math
+Plan years are FY2027-2036. Slider % applies to each year's current-law amount. Unchecked programs go to a pool, which pays for the user's own items first (items are in today's dollars and grow with GDP); the user splits what's left between tax cuts and paying down debt. Extra interest each year = CBO's average interest rate × the extra debt at the end of the year before, so savings and borrowing compound. National lottery lever = $34.5B × GDP that year ÷ GDP in 2024. No economic feedback is modeled (said on the page). Party presets show a plain description of their result, not a "better/worse" grade, because their sizes are this site's illustration.
 
 ## Where it stands
 - [x] Repo read; stack and page pattern understood.
-- [x] Data sources found; Fiscal Data API confirmed reachable from the cloud session.
-- [ ] Data files in `data/raw/budget/`
-- [ ] `build_budget_data.py` and `assets/budget-data.js`
-- [ ] History charts and breakdown
-- [ ] Revenue section
-- [ ] Debt limit section
-- [ ] Your budget sandbox and party presets
-- [ ] Nav, sitemap, service worker
-- [ ] Pull request for Ryan to review
+- [x] Data files in `data/raw/budget/` and `data/budget.py`
+- [x] `build_budget_data.py` and `assets/budget-data.js`
+- [x] Tiles, Where the money goes, Spending over time
+- [x] Revenue section with tariffs called out, and the lottery note
+- [x] Debt limit chart, tiles and searchable list
+- [x] Your budget sandbox, pool, custom items, revenue levers, national lottery, party presets
+- [x] Nav, sitemap, service worker, README
+- [x] Tested in a headless DOM (jsdom): no script errors, every control redraws, sandbox numbers check out. **Not yet looked at in a real browser.**
+- [ ] Pull request for Ryan to review (see the PR on the `federal-budget` branch once opened)
 
 ## Next steps
-1. On desktop, download the OMB FY2027 historical tables zip and the CBO 2026-2036 projection files into `data/raw/budget/` and write `SOURCES.txt`.
-2. Continue down the checklist above. Check every chart against the source totals (function rows should add up to total outlays each year).
+1. Open the Vercel preview of the branch (or `npx serve .`) and look at `budget.html` on a phone and a desktop: chart sizes, label overlap, the sandbox layout.
+2. On desktop, add `data/raw/budget/omb_history.csv` from the OMB zip so history goes back to 1940, then rerun `python3 data/build_budget_data.py && python3 data/build_budget.py`.
+3. Settle the choices below, then merge and delete this file and its README link.
 
 ## Choices for Ryan
-- Section name and nav label: "The Budget" is the working name.
-- Party presets need magnitudes (how much each lever moves). Plan: use documented proposals where they exist and label everything "typical positions, illustrative". Ryan may prefer direction-only presets.
-- Hypothetical national lottery lever: keep, or leave lottery to the future state pages only.
+- Section name and nav label: "The Budget" (placed after The Lines).
+- Party presets: sizes (e.g. military +5%, education −15% for Republicans; corporate taxes +25%, tariffs −40% for Democrats) are this site's illustration of each platform's direction. With these sizes the Republican preset ends 2036 at 118% debt-to-GDP and the Democratic one at 122% (current law 121%), and the sizes are what decide that. Options: keep, tie sizes to documented proposals (Treasury Green Book, Republican Study Committee budget), or make the presets direction-only.
+- The hypothetical national lottery lever: keep, or leave lottery to the future state pages only.
+- History starts in FY2014 until the OMB file is added.

@@ -1,0 +1,39 @@
+Sources for The Budget (budget.html). Every figure on the page comes from these files or from data/budget.py,
+which notes its source beside each block.
+
+mts_table9_september.json
+  U.S. Treasury, Bureau of the Fiscal Service, Monthly Treasury Statement, Table 9 "Summary of Receipts and Outlays
+  of the U.S. Government by Source/Function", September record of each year (the fiscal-year total), fiscal 2015-2026.
+  Each record has the current fiscal year and the year before, so it covers fiscal 2014-2026.
+  API: https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/accounting/mts/mts_table_9
+  Filter used: record_date in each year's September 30, all lines; amounts in dollars.
+  Check: data/build_budget_data.py asserts that each year's categories add up to Treasury's totals.
+
+mspd_statutory_debt_limit.csv
+  U.S. Treasury, Monthly Statement of the Public Debt, Table II "Statutory Debt Limit", statutory debt limit line,
+  monthly, January 2001 - November 2026. Millions of dollars; 0 means the limit was suspended. Only the months where
+  the value changed are kept.
+  API: https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v1/debt/mspd/mspd_table_2
+
+omb_history.csv (optional, not yet added)
+  For spending by function and revenue by source before fiscal 2014: OMB Historical Tables 3.2 (outlays by function
+  and subfunction) and 2.1/2.5 (receipts by source), from the FY2027 Budget's Historical Tables download
+  (https://www.whitehouse.gov/omb/budget/historical-tables/). Columns: year,key,millions, with key matching
+  FUNCTIONS and REVENUES in data/budget.py. data/build_budget_data.py adds any years it finds before 2014.
+
+In data/budget.py
+  CBO, The Budget and Economic Outlook: 2026 to 2036 (February 2026), Tables 1-1 and 1-3.
+    https://www.cbo.gov/publication/61882
+  Debt limit 1940-2005: OMB Historical Tables, Table 7.3 (FY2006 Budget).
+    https://www.govinfo.gov/content/pkg/BUDGET-2006-TAB/html/BUDGET-2006-TAB-9-3.htm
+  Debt limit 2006 on: the laws themselves, checked against mspd_statutory_debt_limit.csv.
+  Debt held by the public and total debt, September 30, 2026: Treasury, Debt to the Penny.
+    https://api.fiscaldata.treasury.gov/services/api/fiscal_service/v2/accounting/od/debt_to_penny
+  State lotteries, fiscal 2024: U.S. Census Bureau, Annual Survey of State Government Finances.
+    https://www.census.gov/library/stories/2026/04/state-lottery-ticket-sales-soar.html
+  Party positions: 2024 Republican and Democratic platforms, The American Presidency Project (UC Santa Barbara).
+    https://www.presidency.ucsb.edu/documents/2024-republican-party-platform
+    https://www.presidency.ucsb.edu/documents/2024-democratic-party-platform
+    The percentage sizes of each preset are this site's illustration, not from the platforms.
+
+Shared with The Ledger (data/raw/): debt.csv (total debt), gdp_dollars.csv (fiscal-year GDP), cpi.csv, population.csv.

@@ -13,6 +13,7 @@ Supreme Court rulings that moved the numbers.
 - `hill.html` — The Hill: all 119 Congresses plus the newly elected 120th (seat charts, majorities, Speakers and Senate leaders, unified or divided government, chamber size, polarization, landmark laws). Built by `python3 data/build_hill.py` from `data/raw/congress/` (divisions.json; polarization.json from Voteview when present) and `data/congress_meta.py`. Its Senate/House map by state comes from `assets/hill-map.js` (see `data/build_hill_map.py`).
   - **After an election:** add the new Congress to `divisions.json` with an `"elect"` block (`as_of`, `house_uncalled`, `senate_uncalled`, `sources`) and its leadership status to `PENDING_LEADERS` in `congress_meta.py`. The page shows it as members-elect (uncalled races as open seats) and keeps the sitting Congress as "Today". Once it is sworn in, drop the `"elect"` block, add its line to `HOUSE`/`SENATE` in `data/political.py`, extend `range(1, 120)` in `data/build.py`, and move the leaders into `SPEAKERS`/`SENATE_LEADERS`.
 - `bench.html` — The Bench: all 116 Supreme Court justices (appointed by, party, lean) and 77 landmark rulings. Built by `python3 data/build_bench.py` from `data/court.py` and `data/raw/court/` (see SOURCES.txt there).
+- `budget.html` — The Budget: federal spending by category and revenue by source (fiscal 2014 on, from Treasury), CBO's projection to 2036, every debt limit change since 1917 and why, and "Your budget", a sandbox with typical Republican and Democratic starting points. Data in `data/budget.py` (sources noted there and in `data/raw/budget/SOURCES.txt`); `python3 data/build_budget_data.py` writes `assets/budget-data.js`, then `python3 data/build_budget.py` writes the page; charts in `assets/budget.js`.
 - `presidents.html` — every president; `presidents/<name>.html` — deep dives for all 45 presidents.
 - `ask.html` — **Ask the Ledger** (experimental): ask a question in plain English and get an answer from the site's data, with sources. The answering code is in `ledger_qa/`, the endpoint is `api/ask.py` (needs `ANTHROPIC_API_KEY` in Vercel), and the test suite that measures it is in [`evals/`](evals/README.md). Linked from the menu and from the box at the top of the home page, which shows the answer in place (both use `assets/ask.js`). `LEDGER_MODEL` in Vercel picks the model.
 - `evals.html` — How Ask the Ledger is tested: the test set and published eval scores as charts, read from `evals/scorecards/index.json` (written by `python evals/publish.py`).
@@ -44,6 +45,8 @@ python3 data/build_districts.py <simplified-geojson-dir> <mapshaper>   # regener
 python3 data/build_districts_120.py <census-dir> <geojson-dir> <mapshaper>   # run next: adds the nine states redrawn for 2026 to 120.json
 python3 data/build_lines_data.py   # then: seats and compactness for The Lines
 python3 data/build_hill.py         # regenerates hill.html (run after data/build.py)
+python3 data/build_budget_data.py  # regenerates assets/budget-data.js from data/budget.py and data/raw/budget/
+python3 data/build_budget.py       # regenerates budget.html
 ```
 
 ## Deploying
