@@ -1,6 +1,6 @@
 # Handoff: The Budget section (federal spending, revenue and debt)
 
-**Branch:** `federal-budget` (work in progress, not merged).
+**Branch:** `federal-budget`, pull request #6 (open, not merged).
 **Started:** 2026-12-17, in a Claude cloud session. Keep this file updated as work moves on, and delete it (and its README link) in the PR that finishes the feature.
 
 If you're Claude on Ryan's desktop: read this whole file, run `git checkout federal-budget && git pull`, then pick up at **Next steps**. Ask Ryan about anything under **Choices for Ryan** before building it a different way.
@@ -57,7 +57,7 @@ Plan years are FY2027-2036. Slider % applies to each year's current-law amount. 
 - [x] Your budget sandbox, pool, custom items, revenue levers, national lottery, party presets
 - [x] Nav, sitemap, service worker, README
 - [x] Tested in a headless DOM (jsdom): no script errors, every control redraws, sandbox numbers check out. **Not yet looked at in a real browser.**
-- [ ] Pull request for Ryan to review (see the PR on the `federal-budget` branch once opened)
+- [x] Pull request #6 opened for Ryan to review (not merged)
 
 ## Next steps
 1. Open the Vercel preview of the branch (or `npx serve .`) and look at `budget.html` on a phone and a desktop: chart sizes, label overlap, the sandbox layout.
