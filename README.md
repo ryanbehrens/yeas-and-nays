@@ -2,7 +2,7 @@
 
 *How America got here, one vote at a time.*
 
-> **Work in progress:** The Budget section (federal spending, revenue, debt limit and a balance-the-budget mode) is being built on the `federal-budget` branch. Plan, status and next steps: [BUDGET_HANDOFF.md](BUDGET_HANDOFF.md).
+> **Work in progress:** The Budget section (federal spending, revenue, debt limit) is live, merged from the `federal-budget` branch in pull request #6. The next round is in pull request #7 on the `budget-explain` branch: Your Budget on its own page (`your-budget.html`) with a highlighted button and how-to steps, Explain buttons, a chart type picker on every graph, and the debt limit list grouped by collapsible decade. Notes from the first build: [BUDGET_HANDOFF.md](BUDGET_HANDOFF.md).
 
 **The Ledger**, the first section, is an interactive timeline of U.S. history from 1776 to today: national debt, deficits, interest,
 debt-to-GDP, the minimum wage, presidential elections by state, and the landmark laws and
