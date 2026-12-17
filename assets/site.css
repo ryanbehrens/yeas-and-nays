@@ -358,3 +358,55 @@ blockquote footer a{color:var(--ink-2)}
 .wrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:12px;align-items:center;text-decoration:none;color:inherit;padding:9px 12px}
 .wrow .m{color:var(--ink-2);font-size:13px}
 @media (max-width:760px){.lgrid,.gmwrap{grid-template-columns:1fr}.ltime li{grid-template-columns:1fr;gap:2px}.wrow{grid-template-columns:1fr auto}.wrow .m{display:none}}
+/* The Budget */
+.bctl{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 10px}
+.bctl .lpick{margin:0}
+.bctl .lpick input[type=search]{font:inherit;font-size:14px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;min-width:220px}
+.bchips,.bquick{display:flex;flex-wrap:wrap;gap:6px}
+.bchips{margin:0 0 10px}
+.pbtn.sm{font-size:12px;padding:4px 11px}
+.bcheck{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink-2);cursor:pointer}
+.bcheck input{accent-color:var(--accent)}
+.fchip .m,.lrow .m,.bcheck .m{color:var(--muted);font-size:11.5px}
+.tooltip .sw{margin-right:6px}
+.blottery{margin-top:14px;max-width:90ch}
+.blottery p{margin:6px 0 0;color:var(--ink-2);line-height:1.55}
+.blottery a{color:var(--ink)}
+.lrow{display:grid;grid-template-columns:7.5em 9em 10em minmax(0,1fr);gap:4px 14px;align-items:baseline;padding:10px 12px;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+.lrow .ld{font-family:var(--mono);font-size:12.5px;color:var(--ink-2)}
+.lrow .lk{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.lrow .lk.k-raise{color:var(--accent)}.lrow .lk.k-suspend{color:var(--int)}.lrow .lk.k-temporary{color:var(--proven)}.lrow .lk.k-cut{color:var(--disputed)}
+.lrow .la{font-family:var(--mono);font-size:13px;display:grid}
+.lrow .lw{color:var(--ink-2);line-height:1.5}
+.lrow .lw .m{display:block;margin-top:2px}
+.bparty{margin:12px 0 0;border-left:4px solid var(--mix)}
+.bparty.p-R{border-left-color:var(--rep)}.bparty.p-D{border-left-color:var(--dem)}
+.bparty p{margin:6px 0;color:var(--ink-2)}
+.bparty ul{margin:6px 0;padding-left:18px;color:var(--ink-2);line-height:1.55}
+.bparty li{margin:3px 0}
+.bparty a{color:var(--ink)}
+.bscore .tiles{margin-block:10px 14px}
+.verdict{margin:14px 0 0;padding:10px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:14.5px}
+.verdict.v-good{border-color:var(--accent)}.verdict.v-bad{border-color:var(--proven)}
+.bscore .up{color:var(--debt-3)}.bscore .dn{color:var(--proven)}
+.sgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:14px;align-items:start}
+.sside{display:grid;gap:14px;align-content:start}
+.srow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(90px,1fr) 8.5em;gap:10px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.srow:last-child{border-bottom:0}
+.srow.off .sname span{color:var(--muted);text-decoration:line-through}
+.srow input[type=range]{width:100%;accent-color:var(--accent)}
+.srow.custom{grid-template-columns:minmax(0,1fr) auto auto}
+.sname{display:flex;align-items:center;gap:7px;min-width:0;cursor:pointer}
+.sname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sname input{accent-color:var(--accent);flex:none}
+.sval{font-family:var(--mono);font-size:12px;color:var(--ink-2);text-align:right;white-space:nowrap}
+.sadd{margin-top:14px;padding-top:10px;border-top:1px solid var(--line)}
+.saddrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.saddrow input{font:inherit;font-size:13.5px;background:var(--surface-2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 10px;flex:1;min-width:120px}
+.saddrow input[type=number]{flex:0 1 120px}
+.slot{margin-top:10px;flex-wrap:wrap}
+.spool p{margin:6px 0;color:var(--ink-2)}
+.stax{display:grid;gap:6px;font-size:13px;color:var(--ink-2)}
+.stax input{accent-color:var(--accent)}
+@media (max-width:860px){.sgrid{grid-template-columns:1fr}}
+@media (max-width:600px){.lrow{grid-template-columns:auto 1fr}.lrow .la{grid-column:1/-1;display:flex;gap:10px}.lrow .lw{grid-column:1/-1}.srow{grid-template-columns:minmax(0,1fr) 7.5em}.srow input[type=range]{grid-column:1/-1;grid-row:2}}
