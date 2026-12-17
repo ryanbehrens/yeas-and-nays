@@ -410,3 +410,41 @@ blockquote footer a{color:var(--ink-2)}
 .stax input{accent-color:var(--accent)}
 @media (max-width:860px){.sgrid{grid-template-columns:1fr}}
 @media (max-width:600px){.lrow{grid-template-columns:auto 1fr}.lrow .la{grid-column:1/-1;display:flex;gap:10px}.lrow .lw{grid-column:1/-1}.srow{grid-template-columns:minmax(0,1fr) 7.5em}.srow input[type=range]{grid-column:1/-1;grid-row:2}}
+/* The Budget: call to action, Explain panels, chart types, decades */
+.bhero{grid-template-columns:minmax(0,1fr) minmax(260px,360px);align-items:center}
+.bcta{display:grid;gap:6px;text-decoration:none;color:var(--ink);background:color-mix(in srgb,var(--accent) 12%,var(--surface));border:2px solid var(--accent);border-radius:16px;padding:16px 18px;box-shadow:0 6px 22px color-mix(in srgb,var(--accent) 18%,transparent);transition:transform .15s,box-shadow .15s}
+.bcta:hover,.bcta:focus-visible{transform:translateY(-2px);box-shadow:0 10px 28px color-mix(in srgb,var(--accent) 28%,transparent)}
+.bcta b{font-family:var(--serif);font-weight:700;font-size:21px;line-height:1.2}
+.bcta-k{justify-self:start;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--surface);background:var(--accent);border-radius:999px;padding:2px 9px}
+.bcta-d{font-size:13.5px;line-height:1.5;color:var(--ink-2)}
+.bcta.wide{max-width:none}
+.bpromo{border-top:0}
+.jump a.jcta{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+section.block > h2 .bexp{vertical-align:middle;margin-left:8px}
+.bexp{font:inherit;font-size:12px;font-weight:600;color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--surface));border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:999px;padding:3px 11px;cursor:pointer;white-space:nowrap}
+.bexp::before{content:"? ";font-weight:700}
+.bexp[aria-expanded="true"]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.bexp[aria-expanded="true"]::before{content:""}
+.bexplain{margin:8px 0 12px;max-width:90ch}
+.bexplain-in{background:var(--surface-2);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:10px 16px}
+.bexplain-in p{margin:8px 0;color:var(--ink-2);line-height:1.6}
+.bsteps{margin:8px 0 0;padding-left:22px;display:grid;gap:8px;max-width:80ch;color:var(--ink-2);line-height:1.55}
+.bsteps b{color:var(--ink)}
+.bdonut{display:flex;flex-wrap:wrap;gap:18px 26px;align-items:center}
+.bdonut svg{flex:0 1 300px;width:100%;height:auto}
+.chart .dtot{fill:var(--ink);font-family:var(--mono);font-size:17px;font-weight:600}
+.bdleg{flex:1 1 240px;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 14px;font-size:12.5px;color:var(--ink-2)}
+.bdleg span{display:flex;align-items:center;gap:6px}
+.bdleg b{font-family:var(--mono);font-weight:500;color:var(--ink);min-width:3.6em}
+.chart .tml{fill:#13201a;font-size:11.5px;font-weight:600;pointer-events:none}
+.chart .tml.v{font-weight:400;font-family:var(--mono);font-size:11px}
+.ldecs{display:grid;gap:8px}
+.ldec{border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.ldec > summary{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;padding:11px 14px;cursor:pointer;list-style:none}
+.ldec > summary::-webkit-details-marker{display:none}
+.ldec > summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+.ldec[open] > summary::before{transform:rotate(90deg)}
+.ldec > summary b{font-family:var(--serif);font-weight:400;font-size:17px}
+.ldec > summary span{font-size:12.5px;color:var(--muted)}
+.ldec .list{padding:0 10px 10px}
+@media (max-width:760px){.bhero{grid-template-columns:1fr}}

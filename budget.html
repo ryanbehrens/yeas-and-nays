@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0d1311">
 <title>The Budget: federal spending, taxes, tariffs and the debt limit | Yeas and Nays</title>
-<meta name="description" content="Where federal money goes and where it comes from, year by year since 2014, with CBO&#x27;s outlook to 2036; every debt limit change since 1917 and why; and a sandbox to write your own budget and see whether you can get the debt under control.">
+<meta name="description" content="Where federal money goes and where it comes from, year by year since 2014, with CBO&#x27;s outlook to 2036, and every debt limit change since 1917 and why. Then write your own budget and see whether you can get the debt under control.">
 <link rel="canonical" href="https://yeas-and-nays.vercel.app/budget">
 <meta property="og:site_name" content="Yeas and Nays">
 <meta property="og:type" content="website">
 <meta property="og:title" content="The Budget: federal spending, taxes, tariffs and the debt limit | Yeas and Nays">
-<meta property="og:description" content="Where federal money goes and where it comes from, year by year since 2014, with CBO&#x27;s outlook to 2036; every debt limit change since 1917 and why; and a sandbox to write your own budget and see whether you can get the debt under control.">
+<meta property="og:description" content="Where federal money goes and where it comes from, year by year since 2014, with CBO&#x27;s outlook to 2036, and every debt limit change since 1917 and why. Then write your own budget and see whether you can get the debt under control.">
 <meta property="og:url" content="https://yeas-and-nays.vercel.app/budget">
 <meta property="og:image" content="https://yeas-and-nays.vercel.app/assets/og/site.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="The Budget: federal spending, taxes, tariffs and the debt limit | Yeas and Nays">
-<meta name="twitter:description" content="Where federal money goes and where it comes from, year by year since 2014, with CBO&#x27;s outlook to 2036; every debt limit change since 1917 and why; and a sandbox to write your own budget and see whether you can get the debt under control.">
+<meta name="twitter:description" content="Where federal money goes and where it comes from, year by year since 2014, with CBO&#x27;s outlook to 2036, and every debt limit change since 1917 and why. Then write your own budget and see whether you can get the debt under control.">
 <meta name="twitter:image" content="https://yeas-and-nays.vercel.app/assets/og/site.jpg">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <link rel="manifest" href="manifest.webmanifest">
@@ -24,7 +24,7 @@
 <meta name="apple-mobile-web-app-title" content="Yeas &amp; Nays">
 <script src="assets/app-extras.js?v=1" defer></script>
 <script src="assets/site-extras.js?v=1" defer></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "The Budget", "url": "https://yeas-and-nays.vercel.app/budget", "description": "Where federal money goes and where it comes from, year by year since 2014, with CBO's outlook to 2036; every debt limit change since 1917 and why; and a sandbox to write your own budget and see whether you can get the debt under control."}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "CollectionPage", "name": "The Budget", "url": "https://yeas-and-nays.vercel.app/budget", "description": "Where federal money goes and where it comes from, year by year since 2014, with CBO's outlook to 2036, and every debt limit change since 1917 and why. Then write your own budget and see whether you can get the debt under control."}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Yeas and Nays", "item": "https://yeas-and-nays.vercel.app/"}, {"@type": "ListItem", "position": 2, "name": "The Budget", "item": "https://yeas-and-nays.vercel.app/budget"}]}</script>
 <link rel="icon" type="image/svg+xml" href="assets/yeas-nays-icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Display&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Merriweather:ital,wght@0,900;1,700&display=swap">
@@ -46,21 +46,28 @@
     </nav>
   </header>
   <nav class="crumbs">The Budget</nav>
-  <section class="hero" style="grid-template-columns:1fr;padding-bottom:6px">
+  <section class="hero bhero">
     <div><div class="eyebrow">Federal spending and debt</div><h1>The Budget</h1>
-    <p class="sum">What Washington spends, on what, and where the money comes from. How often Congress has raised the debt limit, and why. Then write your own budget and see whether you can do better.</p></div>
+    <p class="sum">What Washington spends, on what, and where the money comes from. How often Congress has raised the debt limit, and why.</p></div>
+    <a class="bcta" href="your-budget.html">
+      <span class="bcta-k">Interactive</span>
+      <b>Balance the budget yourself <span aria-hidden="true">→</span></b>
+      <span class="bcta-d">You run the federal budget for ten years. Cut programs, add your own, raise or lower taxes and tariffs, and see if you can get the debt under control. Start from current law or from typical Republican or Democratic priorities.</span>
+    </a>
   </section>
   <div class="tiles" id="bTiles"></div>
-  <nav class="jump" aria-label="Jump to section"><a href="#where">Where it goes</a><a href="#trend">Over time</a><a href="#revenue">Where it comes from</a><a href="#limit">The debt limit</a><a href="#sandbox">Your budget</a><a href="#method">How this works</a></nav>
+  <nav class="jump" aria-label="Jump to section"><a href="#where">Where it goes</a><a href="#trend">Over time</a><a href="#revenue">Where it comes from</a><a href="#limit">The debt limit</a><a href="your-budget.html" class="jcta">Your budget →</a><a href="#method">How this works</a></nav>
 
   <section id="where" class="block" style="border-top:0">
-    <h2>Where the money goes</h2>
+    <h2>Where the money goes <button type="button" class="bexp" aria-expanded="false" aria-controls="x-where">Explain</button></h2>
+    <div class="bexplain" id="x-where" hidden><div class="bexplain-in"><p><b>What you're looking at:</b> every dollar the federal government spent, sorted by what it was for. The groups are the government's own (the Office of Management and Budget calls them "budget functions"), so they match official reports.</p><p><b>Fiscal years</b> run October 1 to September 30. Fiscal 2026 ended September 30, 2026.</p><p><b>Who decides:</b> only about a quarter of spending is voted on each year in spending bills (most of the military, education, transportation, science). Most of the rest, like Social Security and Medicare, pays whoever qualifies under laws already on the books, with no yearly vote. Interest on the debt has to be paid no matter what.</p><p><b>The units:</b> <i>2025 dollars</i> adjusts for inflation, so older years count at what the money would buy in 2025. <i>% of GDP</i> compares spending with the size of the whole economy, the fairest way to compare years. <i>Per person</i> divides by everyone living in the U.S.</p><p><b>Why one bar is below zero:</b> "offsetting receipts" are money the government collects that it subtracts from spending instead of counting as taxes, such as royalties from drilling on federal land and agencies' payments into federal workers' retirement funds.</p></div></div>
     <p class="lede">Every federal dollar spent, by what it's for. Pick one year or a range; a range adds the years up.</p>
     <div class="card">
       <div class="bctl">
         <div class="lpick"><label for="wFrom">From</label><select id="wFrom"></select><label for="wTo">To</label><select id="wTo"></select></div>
-        <div class="vseg" id="wUnit" role="group" aria-label="Units"><button type="button" data-u="usd" aria-pressed="true">Dollars</button><button type="button" data-u="real" aria-pressed="false">2025 dollars</button><button type="button" data-u="gdp" aria-pressed="false">% of GDP</button><button type="button" data-u="share" aria-pressed="false">% of total</button><button type="button" data-u="pp" aria-pressed="false">Per person</button></div>
+        <div class="lpick"><label for="wChart">Chart</label><select id="wChart"><option value="bars">Bars</option><option value="tree">Boxes (treemap)</option><option value="donut">Donut</option></select></div>
       </div>
+      <div class="bctl"><div class="vseg" id="wUnit" role="group" aria-label="Units"><button type="button" data-u="usd" aria-pressed="true">Dollars</button><button type="button" data-u="real" aria-pressed="false">2025 dollars</button><button type="button" data-u="gdp" aria-pressed="false">% of GDP</button><button type="button" data-u="share" aria-pressed="false">% of total</button><button type="button" data-u="pp" aria-pressed="false">Per person</button></div></div>
       <div class="bctl" id="wGroups" role="group" aria-label="Show groups"></div>
       <div class="chart" id="wBars"></div>
       <p class="note" id="wNote"></p>
@@ -68,11 +75,12 @@
   </section>
 
   <section id="trend" class="block">
-    <h2>Spending over time</h2>
-    <p class="lede">Pick what to compare. Dashed years are the Congressional Budget Office's projection under current law.</p>
+    <h2>Spending over time <button type="button" class="bexp" aria-expanded="false" aria-controls="x-trend">Explain</button></h2>
+    <div class="bexplain" id="x-trend" hidden><div class="bexplain-in"><p><b>What you're looking at:</b> how each kind of spending changed year to year. Turn categories on and off with the buttons, or use the quick picks for whole groups.</p><p><b>The shaded years</b> are a projection by the Congressional Budget Office (CBO), Congress's nonpartisan scorekeeper. It assumes today's laws stay exactly as written. It isn't a prediction of what Congress will do.</p><p><b>Things to look for:</b> the jump in 2020 and 2021 was COVID-19 relief (checks, expanded unemployment benefits, small business loans). Social Security and Medicare grow every year as more people retire. Interest on the debt grew fastest of all after interest rates rose in 2022, and in 2024 it passed what the country spends on its military.</p><p><b>Chart types:</b> a stacked chart shows the total and each piece of it. Lines make it easier to compare categories with each other. Switch units to <i>% of GDP</i> to see whether spending is growing faster than the economy.</p></div></div>
+    <p class="lede">Pick what to compare. Shaded years are the Congressional Budget Office's projection under current law.</p>
     <div class="card">
       <div class="bctl">
-        <div class="vseg" id="tView" role="group" aria-label="Chart style"><button type="button" data-v="stack" aria-pressed="true">Stacked</button><button type="button" data-v="lines" aria-pressed="false">Lines</button></div>
+        <div class="lpick"><label for="tChart2">Chart</label><select id="tChart2"><option value="area">Stacked area</option><option value="bars">Stacked bars</option><option value="lines">Lines</option></select></div>
         <div class="vseg" id="tUnit" role="group" aria-label="Units"><button type="button" data-u="usd" aria-pressed="true">Dollars</button><button type="button" data-u="real" aria-pressed="false">2025 dollars</button><button type="button" data-u="gdp" aria-pressed="false">% of GDP</button><button type="button" data-u="share" aria-pressed="false">% of total</button><button type="button" data-u="pp" aria-pressed="false">Per person</button></div>
       </div>
       <div class="bctl">
@@ -86,12 +94,15 @@
   </section>
 
   <section id="revenue" class="block">
-    <h2>Where the money comes from</h2>
+    <h2>Where the money comes from <button type="button" class="bexp" aria-expanded="false" aria-controls="x-revenue">Explain</button></h2>
+    <div class="bexplain" id="x-revenue" hidden><div class="bexplain-in"><p><b>What you're looking at:</b> where federal money comes from. About half is individual income taxes.</p><p><b>Payroll taxes</b> come out of paychecks to pay for Social Security and Medicare (plus unemployment insurance). <b>Corporate taxes</b> are on company profits. <b>Tariffs</b> are taxes on imported goods, paid by the business bringing them in, which often passes the cost on in prices. <b>Excise taxes</b> are on specific things like gasoline, alcohol, tobacco and airline tickets. <b>Estate and gift taxes</b> apply only to very large inheritances and gifts. <b>Other</b> is mostly fees, fines and earnings the Federal Reserve sends to the Treasury.</p><p><b>Deficit:</b> when the government spends more than it takes in, the gap is the deficit, and it borrows to cover it. Compare the total here with total spending above: in fiscal 2026 the government took in about $5.4 trillion and spent about $7.4 trillion.</p></div></div>
     <p class="lede">Federal revenue by source. Tariffs are highlighted.</p>
     <div class="card">
       <div class="bctl">
+        <div class="lpick"><label for="rChart2">Chart</label><select id="rChart2"><option value="bars">Stacked bars</option><option value="area">Stacked area</option><option value="lines">Lines</option><option value="donut">Donut (one year)</option></select></div>
+        <div class="lpick" id="rYearWrap" hidden><label for="rYear">Year</label><select id="rYear"></select></div>
         <div class="vseg" id="rUnit" role="group" aria-label="Units"><button type="button" data-u="usd" aria-pressed="true">Dollars</button><button type="button" data-u="gdp" aria-pressed="false">% of GDP</button><button type="button" data-u="share" aria-pressed="false">% of total</button></div>
-        <label class="bcheck"><input type="checkbox" id="rProj" checked> Show CBO projection</label>
+        <label class="bcheck" id="rProjWrap"><input type="checkbox" id="rProj" checked> Show CBO projection</label>
       </div>
       <div class="chart" id="rChart"></div>
       <div class="legend" id="rLeg"></div>
@@ -101,69 +112,38 @@
   </section>
 
   <section id="limit" class="block">
-    <h2>The debt limit</h2>
+    <h2>The debt limit <button type="button" class="bexp" aria-expanded="false" aria-controls="x-limit">Explain</button></h2>
+    <div class="bexplain" id="x-limit" hidden><div class="bexplain-in"><p><b>Deficit vs. debt:</b> the deficit is one year's shortfall. The debt is all the borrowing so far, added up.</p><p><b>Two measures of debt:</b> <i>debt held by the public</i> is what the government owes investors, banks, other countries and the Federal Reserve. <i>Total debt</i> adds what it owes its own trust funds, like Social Security's. The debt limit applies to nearly all of the total.</p><p><b>What the limit is:</b> a cap, set by Congress, on how much the Treasury may borrow. Congress votes on spending and taxes separately, so the limit doesn't stop new spending; it decides whether the Treasury can borrow to pay for what Congress already passed.</p><p><b>When it's reached:</b> the Treasury uses accounting moves called "extraordinary measures" to keep paying bills for a few months. The day those run out is called the X-date. The country has never defaulted on its debt, but close calls cost money: in 2011, a standoff led Standard &amp; Poor's to lower the U.S. credit rating for the first time.</p><p><b>The kinds of changes:</b> a <i>raise</i> sets a new, higher cap. Until 1990 Congress often added <i>temporary</i> amounts on top of a permanent limit and had to <i>extend</i> them. Since 2013 it has sometimes <i>suspended</i> the limit, so there's no cap until a set date, when it resets to whatever the debt has reached.</p></div></div>
     <p class="lede">The most the Treasury may borrow, set by Congress. Raising it doesn't approve new spending: it lets the Treasury pay for spending and tax cuts Congress already passed. When the limit isn't raised in time, the government risks missing payments.</p>
     <div class="tiles" id="lTiles"></div>
     <div class="card">
       <div class="bctl">
+        <div class="lpick"><label for="lChart2">Chart</label><select id="lChart2"><option value="line">Limit vs. debt (lines)</option><option value="area">Limit vs. debt (filled)</option><option value="changes">Size of each change (bars)</option></select></div>
         <div class="vseg" id="lScale" role="group" aria-label="Scale"><button type="button" data-s="lin" aria-pressed="true">Dollars</button><button type="button" data-s="log" aria-pressed="false">Growth (log scale)</button></div>
         <div class="lpick"><label for="lFrom">From</label><select id="lFrom"></select></div>
       </div>
       <div class="chart" id="lChart"></div>
       <div class="legend" id="lLeg"></div>
-      <p class="note">Shaded spans: the limit was suspended, so there was no dollar cap. When a suspension ends, the limit resets to the debt reached by then.</p>
+      <p class="note" id="lChartNote"></p>
     </div>
     <h3 class="sub3">Every change since 1917, and what was going on</h3>
     <div class="bctl">
       <div class="bchips" id="lKinds" role="group" aria-label="Kind of change"></div>
-      <div class="lpick"><label for="lDec">Decade</label><select id="lDec"></select><input type="search" id="lFind" placeholder="Search: war, COVID, tax..." aria-label="Search the list"></div>
     </div>
-    <div class="list" id="lList"></div>
+    <div class="bctl">
+      <div class="lpick"><input type="search" id="lFind" placeholder="Search: war, COVID, tax..." aria-label="Search the list"></div>
+      <button type="button" class="pbtn sm" id="lOpenAll">Open all decades</button><button type="button" class="pbtn sm" id="lCloseAll">Close all</button>
+    </div>
+    <div class="ldecs" id="lList"></div>
     <p class="note" id="lCount"></p>
   </section>
 
-  <section id="sandbox" class="block">
-    <h2>Your budget</h2>
-    <p class="lede">You're in charge from fiscal 2027 to 2036. Change what each program gets, uncheck programs to free up their money, add your own, and set taxes and tariffs. The charts compare your plan with CBO's current-law outlook. Can you bring the debt under control?</p>
-    <div class="bctl">
-      <div class="vseg" id="sPreset" role="group" aria-label="Starting point">
-        <button type="button" data-p="base" aria-pressed="true">Current law</button>
-        <button type="button" data-p="R" aria-pressed="false">Typical Republican</button>
-        <button type="button" data-p="D" aria-pressed="false">Typical Democratic</button>
-      </div>
-      <label class="bcheck"><input type="checkbox" id="sCompare"> Show both party plans on the charts</label>
-    </div>
-    <div class="card bparty" id="sParty" hidden></div>
-    <div class="bscore" id="sScore" aria-live="polite"></div>
-    <div class="sgrid">
-      <div class="sside">
-        <div class="card">
-          <h3>Spending, per year</h3>
-          <p class="cap">Slide to change a program from its current-law path. Uncheck to stop funding it; its money goes in your pool.</p>
-          <div id="sSpend"></div>
-          <div class="sadd">
-            <h3>Your own items</h3>
-            <p class="cap">New spending, in today's dollars per year (grows with the economy). Your pool pays for these first.</p>
-            <div id="sCustom"></div>
-            <form id="sAddForm" class="saddrow"><input id="sAddName" placeholder="e.g. Border security, Child care" aria-label="New item name" maxlength="60" required><input id="sAddAmt" type="number" min="1" max="3000" step="1" placeholder="$ billions" aria-label="Billions of dollars per year" required><button type="submit" class="pbtn">Add</button></form>
-          </div>
-        </div>
-        <div class="card">
-          <h3>Taxes and tariffs, per year</h3>
-          <p class="cap">Change how much each source brings in. Rates aren't modeled: +10% means 10% more money from that source.</p>
-          <div id="sRev"></div>
-          <label class="bcheck slot"><input type="checkbox" id="sLottery"> Start a national lottery <span class="m" id="sLotAmt"></span></label>
-        </div>
-        <div class="card spool" id="sPool"></div>
-        <button type="button" class="pbtn" id="sReset">Start over</button>
-      </div>
-      <div class="sside">
-        <div class="card"><h3>Debt held by the public</h3><p class="cap">Trillions of dollars at the end of each fiscal year.</p><div class="chart" id="sDebt"></div><div class="legend" id="sLeg1"></div></div>
-        <div class="card"><h3>Debt as a share of the economy</h3><p class="cap">Debt held by the public ÷ GDP. The usual yardstick for whether debt is "under control" is whether this stops rising.</p><div class="chart" id="sRatio"></div><div class="legend" id="sLeg2"></div></div>
-        <div class="card"><h3>Yearly deficit or surplus</h3><p class="cap">Billions of dollars. Below zero is a deficit.</p><div class="chart" id="sDef"></div><div class="legend" id="sLeg3"></div></div>
-      </div>
-    </div>
-    <p class="note">This is a simple calculator, not a forecast. It doesn't model how the economy reacts: big tax or spending changes would change growth, interest rates and how much each tax brings in. Interest is the one thing it does adjust: more debt means more interest at CBO's projected rates, and less debt means less.</p>
+  <section class="block bpromo">
+    <a class="bcta wide" href="your-budget.html">
+      <span class="bcta-k">Interactive</span>
+      <b>Think you can do better? Balance the budget yourself <span aria-hidden="true">→</span></b>
+      <span class="bcta-d">Take the numbers above and make the choices: what to cut, what to add, which taxes and tariffs to change. See what happens to the debt by 2036.</span>
+    </a>
   </section>
 
   <section id="method" class="block">
@@ -172,9 +152,7 @@
       <p><b>Projections, fiscal 2027–2036</b>: Congressional Budget Office, <i>The Budget and Economic Outlook: 2026 to 2036</i> (February 2026), Tables 1-1 and 1-3. CBO projects groups (Social Security, Medicare, other health, other mandatory, defense, nondefense, interest); each category here grows at its group's rate, scaled so the totals match CBO. Debt starts from Treasury's actual end of fiscal 2026 and follows CBO's yearly deficits. Projections assume current law, including the 2025 tax and spending law and tariffs in effect when CBO wrote it.</p>
       <p><b>Debt limit</b>: Office of Management and Budget, <i>Historical Tables</i>, Table 7.3 (changes from 1940 to 2005); the laws themselves for later changes, checked against Treasury's <i>Monthly Statement of the Public Debt</i>, Table II; the 1917 and 1939 laws themselves. Total debt: Treasury's Historical Debt Outstanding, with Debt to the Penny for September 30, 2026.</p>
       <p><b>Lottery</b>: U.S. Census Bureau, <i>Annual Survey of State Government Finances</i>, lottery ticket sales and prizes, fiscal 2024.</p>
-      <p><b>Party plans</b>: positions from the 2024 Republican and Democratic platforms (The American Presidency Project, UC Santa Barbara). The percentage sizes are this site's illustration of each platform's direction, not either party's official budget, and neither party has published a full 10-year budget with these numbers.</p>
       <p><b>Other figures</b>: the same series as The Ledger: fiscal-year GDP from the Bureau of Economic Analysis (2026 is CBO's estimate), the consumer price index for 2025 dollars, and Census Bureau population. 2026 inflation and population aren't final yet, so the 2025 dollars and per person views stop at 2025.</p>
-      <p><b>The sandbox</b>: your percent changes apply to each year's current-law amount from fiscal 2027 on. Money from unchecked programs goes in a pool that pays for your own items first; you choose how much of the rest pays down debt or goes back as tax cuts. Extra interest each year is CBO's average interest rate times the extra debt at the end of the year before. A national lottery is assumed to keep what all state lotteries kept in 2024, growing with the economy; in practice it would compete with them.</p>
     </div>
   </section>
   <footer class="pagefoot"><span>Yeas and Nays · How America got here, one vote at a time.</span><span>Every figure and claim links to its source. Spot an error? It will be corrected.</span></footer>
