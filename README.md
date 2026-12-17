@@ -2,6 +2,8 @@
 
 *How America got here, one vote at a time.*
 
+> **Work in progress:** The Budget section (federal spending, revenue, debt limit and a balance-the-budget mode) is being built on the `federal-budget` branch. Plan, status and next steps: [BUDGET_HANDOFF.md](BUDGET_HANDOFF.md).
+
 **The Ledger**, the first section, is an interactive timeline of U.S. history from 1776 to today: national debt, deficits, interest,
 debt-to-GDP, the minimum wage, presidential elections by state, and the landmark laws and
 Supreme Court rulings that moved the numbers.
