@@ -11,6 +11,8 @@ on:
       - "evals/**"
       - "api/ask.py"
       - "app/data.js"
+      - "features.json"
+      - "data/features.py"
       - ".github/workflows/evals.yml"
   workflow_dispatch:
     inputs:

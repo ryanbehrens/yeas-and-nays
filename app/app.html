@@ -401,7 +401,7 @@ footer a{color:var(--ink-2)}
       <a href="lines.html">The Lines</a>
       <a href="budget.html">The Budget</a>
       <a href="bench.html">The Bench</a>
-      <a href="ask.html">Ask</a>
+      <a href="ask.html" data-feature="ask" hidden>Ask</a>
       <span title="Coming soon: discussion and posts">The Floor <i>Soon</i></span>
     </nav>
   </header>
@@ -420,7 +420,7 @@ footer a{color:var(--ink-2)}
     </div>
   </div>
 
-  <section class="askbox" aria-label="Ask the Ledger">
+  <section class="askbox" data-feature="ask" hidden aria-label="Ask the Ledger">
     <form class="askbar" id="askBar" action="ask.html">
       <label for="askQ">Ask the Ledger</label>
       <input id="askQ" maxlength="300" autocomplete="off" placeholder="How much did the debt grow during World War II?">

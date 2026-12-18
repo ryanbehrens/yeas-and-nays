@@ -33,17 +33,24 @@
       <a href="lines.html">The Lines</a>
       <a href="budget.html">The Budget</a>
       <a href="bench.html">The Bench</a>
-      <a href="ask.html" aria-current="page">Ask</a>
+      <a href="ask.html" aria-current="page" data-feature="ask" hidden>Ask</a>
       <span title="Coming soon: discussion and posts">The Floor <i>Soon</i></span>
     </nav>
   </header>
   <nav class="crumbs"><a href="index.html">The Ledger</a> · Ask</nav>
   <section class="hero" style="grid-template-columns:1fr;padding-bottom:6px">
-    <div><div class="eyebrow">Experimental</div><h1>Ask the Ledger</h1>
+    <div><div class="eyebrow" data-feature="ask" hidden>Experimental</div><div class="eyebrow" data-feature="!ask">Coming soon</div><h1>Ask the Ledger</h1>
     <p class="sum">Ask about the national debt, deficits, presidents, Congress, elections, the minimum wage or a landmark law or ruling. Answers come only from this site's data, with the records they used. It sticks to the record and won't tell you who was right.</p></div>
   </section>
 
-  <section class="block ask" style="border-top:0">
+  <section class="block" style="border-top:0" data-feature="!ask">
+    <div class="card">
+      <p class="ans">Ask the Ledger is taking a short break. It will be back soon.</p>
+      <p class="note" style="margin:10px 0 0">Everything it answers from is already on the site: <a href="index.html">the Ledger</a>, <a href="presidents.html">every president</a>, <a href="hill.html">Congress</a>, <a href="budget.html">the budget</a> and <a href="bench.html">the Supreme Court</a>. You can also see <a href="evals.html">how it was tested</a>.</p>
+    </div>
+  </section>
+
+  <section class="block ask" style="border-top:0" data-feature="ask" hidden>
     <div class="card">
       <form id="askForm">
         <label for="q" class="note" style="flex-basis:100%;margin:0">Your question</label>
