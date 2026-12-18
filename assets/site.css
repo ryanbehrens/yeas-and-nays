@@ -514,3 +514,7 @@ section.block > h2 .bexp{vertical-align:middle;margin-left:8px}
 .lawleg{margin:0 0 8px}
 .lawkey{display:inline-block;width:2px;height:12px;background:var(--proven);vertical-align:-2px;margin:0 2px}
 @media (max-width:600px){.srow .srange{grid-column:1/-1;grid-row:2}}
+/* Reset one slider */
+.sreset{flex:none;font-size:11px;line-height:1;padding:4px 7px;border-radius:999px;border:1px solid var(--accent);background:transparent;color:var(--accent);cursor:pointer;white-space:nowrap}
+.sreset[hidden]{display:none}
+.sreset:hover{background:color-mix(in srgb,var(--accent) 14%,transparent)}

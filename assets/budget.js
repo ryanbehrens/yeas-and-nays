@@ -448,6 +448,8 @@
     const pctTxt = v => (v > 0 ? "+" : v < 0 ? "−" : "±") + Math.abs(v) + "%";
     // The "i" button on each slider and the note it opens.
     const ib = (id, name) => `<button type="button" class="sinfo" data-info="${id}" aria-expanded="false" aria-controls="si-${id}" aria-label="What ${esc(name)} means">i</button>`;
+    // A reset button per slider: puts just that one back to current law. Shown only once the slider has moved.
+    const rb = (kind, key, name) => `<button type="button" class="sreset" data-reset="${kind}:${key}" aria-label="Put ${esc(name)} back to current law" title="Back to current law" hidden>↺ Reset</button>`;
     const ipanel = (id, html) => `<div class="sinfotxt" id="si-${id}" hidden>${html}</div>`;
     const totOut = sum(FK.map(k => base(k, SY[0]))), totRev = sum(RK.map(k => baseR(k, SY[0])));
     const shr = (v, t) => { const p = v / t * 100; return p < 1 ? "under 1%" : Math.round(p) + "%"; };
@@ -457,6 +459,7 @@
     const byLaw = f => !["defense", "nondefense"].includes(f.cbo);
     const lawTag = f => byLaw(f) ? `<span class="lawtag by" title="Mostly set by existing law: it runs automatically unless Congress changes the law">§ By law</span>`
       : `<span class="lawtag yr" title="Mostly set each year by Congress in spending bills">↻ Yearly</span>`;
+    const lawTagTax = `<span class="lawtag by" title="Set by existing law: the tax code and tariff schedules stay in place unless changed">§ By law</span>`;
     // The current-law line on a slider: the value 0, placed where the thumb's centre sits.
     const rng = (min, max, attrs) => { const p = (0 - min) / (max - min);
       return `<div class="srange"><input type="range" min="${min}" max="${max}" ${attrs}><i class="lawmark" style="left:calc(8px + ${p.toFixed(4)} * (100% - 16px))" title="Current law"></i></div>`; };
@@ -476,13 +479,13 @@
     }
     function buildControls(){
       $("#sSpend").innerHTML = SF.map(f => { const s = S.spend[f.key]; return `<div class="srow${s.on ? "" : " off"}" data-k="${f.key}">
-        <div class="shead"><label class="sname"><input type="checkbox" ${s.on ? "checked" : ""} data-on="${f.key}"><i class="sw" style="background:${col(f.key)}"></i><span>${esc(short(f.label))}</span></label>${lawTag(f)}${ib(f.key, short(f.label))}</div>
+        <div class="shead"><label class="sname"><input type="checkbox" ${s.on ? "checked" : ""} data-on="${f.key}"><i class="sw" style="background:${col(f.key)}"></i><span>${esc(short(f.label))}</span></label>${lawTag(f)}${rb("s", f.key, short(f.label))}${ib(f.key, short(f.label))}</div>
         ${rng(-100, 100, `step="1" value="${s.pct}" data-pct="${f.key}" aria-label="${esc(short(f.label))}: percent change" ${s.on ? "" : "disabled"}`)}
         <span class="sval" id="sv-${f.key}"></span>${ipanel(f.key, spendInfo(f))}</div>`; }).join("");
-      $("#sRev").innerHTML = RV.map(r => `<div class="srow" data-r="${r.key}"><div class="shead"><label class="sname"><i class="sw" style="background:${col(r.key)}"></i><span>${esc(short(r.label))}</span></label>${ib("r-" + r.key, short(r.label))}</div>
+      $("#sRev").innerHTML = RV.map(r => `<div class="srow" data-r="${r.key}"><div class="shead"><label class="sname"><i class="sw" style="background:${col(r.key)}"></i><span>${esc(short(r.label))}</span></label>${lawTagTax}${rb("r", r.key, short(r.label))}${ib("r-" + r.key, short(r.label))}</div>
         ${rng(-100, r.key === "customs" ? 200 : 100, `step="1" value="${S.rev[r.key]}" data-rev="${r.key}" aria-label="${esc(short(r.label))}: percent change"`)}
         <span class="sval" id="rv-${r.key}"></span>${ipanel("r-" + r.key, revInfo(r))}</div>`).join("");
-      $("#sRich").innerHTML = TO.map(o => `<div class="srow rich" data-o="${o.key}"><div class="shead"><label class="sname" for="ro-${o.key}"><span>${esc(o.label)}</span></label>${ib("o-" + o.key, o.label)}</div>
+      $("#sRich").innerHTML = TO.map(o => `<div class="srow rich" data-o="${o.key}"><div class="shead"><label class="sname" for="ro-${o.key}"><span>${esc(o.label)}</span></label>${lawTagTax}${rb("o", o.key, o.label)}${ib("o-" + o.key, o.label)}</div>
         ${rng(o.min, o.max, `id="ro-${o.key}" step="1" value="${S.rich[o.key] || 0}" data-rich="${o.key}" aria-label="${esc(o.label)}: change in percentage points"`)}
         <span class="sval" id="ov-${o.key}"></span><p class="cap">${esc(o.about)} <a href="${esc(o.url)}" rel="noopener">CBO estimate</a>: ${fmtB(o.ten_year / o.scored)} over ten years for each point.</p>${ipanel("o-" + o.key, `<p><b>Who pays:</b> ${esc(o.who)}.</p><p><b>What a change does:</b> ${esc(o.up || "")}</p>`)}</div>`).join("");
       if (TO.some(o => S.rich[o.key])) $("#sRichBox").open = true;
@@ -502,10 +505,11 @@
       const y1 = SY[0];
       SF.forEach(f => { const s = S.spend[f.key], b = base(f.key, y1);
         $("#sv-" + f.key).innerHTML = s.on ? `<b>${pctTxt(s.pct)}</b>${s.pct ? chg(-b * s.pct / 100) : `<span class="m">${axB(b)}</span>`}` : `<b>Off</b>${chg(b)}`;
-        const row = document.querySelector(`.srow[data-k="${f.key}"]`); row.classList.toggle("off", !s.on); row.querySelector("input[type=range]").disabled = !s.on; });
-      RK.forEach(k => { const b = baseR(k, y1); $("#rv-" + k).innerHTML = `<b>${pctTxt(S.rev[k])}</b>${S.rev[k] ? chg(b * S.rev[k] / 100) : `<span class="m">${axB(b)}</span>`}`; });
+        const row = document.querySelector(`.srow[data-k="${f.key}"]`); row.classList.toggle("off", !s.on); row.querySelector("input[type=range]").disabled = !s.on;
+        row.querySelector(".sreset").hidden = s.on && !s.pct; });
+      RK.forEach(k => { const b = baseR(k, y1); document.querySelector(`.srow[data-r="${k}"] .sreset`).hidden = !S.rev[k]; $("#rv-" + k).innerHTML = `<b>${pctTxt(S.rev[k])}</b>${S.rev[k] ? chg(b * S.rev[k] / 100) : `<span class="m">${axB(b)}</span>`}`; });
       let richTot = 0;
-      TO.forEach(o => { const v = S.rich[o.key] || 0, d = richAmt(o, v, y1); richTot += d; $("#ov-" + o.key).innerHTML = `<b>${pts(v)}</b>${chg(d)}`; });
+      TO.forEach(o => { const v = S.rich[o.key] || 0, d = richAmt(o, v, y1); richTot += d; document.querySelector(`.srow[data-o="${o.key}"] .sreset`).hidden = !v; $("#ov-" + o.key).innerHTML = `<b>${pts(v)}</b>${chg(d)}`; });
       $("#sLotRow").hidden = !S.lottery;
       $("#sLotVal").innerHTML = `<b>${S.lotSize || 100}%</b>${chg(lotteryAmt(y1) * (S.lotSize || 100) / 100)}`;
       $("#sRichSum").textContent = Math.abs(richTot) < 0.05 ? "" : richTot > 0 ? `brings in ${axB(richTot)} in FY${y1}` : `costs ${axB(-richTot)} in FY${y1}`;
@@ -531,6 +535,11 @@
     let lawOn = false; try { lawOn = localStorage.getItem(LAWKEY) === "1"; } catch (e) {}
     setLaw(lawOn);
     $("#sLaw").addEventListener("change", e => setLaw(e.target.checked));
+    $("#sandbox").addEventListener("click", e => { const b = e.target.closest(".sreset"); if (!b) return; e.preventDefault();
+      const [kind, key] = b.dataset.reset.split(":"), row = b.closest(".srow"), range = row.querySelector("input[type=range]");
+      if (kind === "s"){ S.spend[key] = {on: true, pct: 0}; row.querySelector("input[type=checkbox]").checked = true; }
+      else if (kind === "r") S.rev[key] = 0; else if (kind === "o") S.rich[key] = 0; else return;
+      range.value = 0; markEdited(); update(); });
     $("#sandbox").addEventListener("click", e => { const b = e.target.closest(".sinfo"); if (!b) return; e.preventDefault();
       const p = document.getElementById("si-" + b.dataset.info), open = p.hidden; p.hidden = !open; b.setAttribute("aria-expanded", String(open)); });
     $("#sTax").addEventListener("input", e => { S.tax = +e.target.value; markEdited(); update(); });

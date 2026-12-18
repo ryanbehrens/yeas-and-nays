@@ -214,7 +214,7 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
     <details class="bhow"><summary><h2>How to play</h2><span class="m">8 steps</span></summary>
     <ol class="bsteps">
       <li><b>Pick a starting point.</b> Start from current law, or load typical Republican or Democratic priorities and change them.</li>
-      <li><b>Move the sliders.</b> Each program's slider raises or cuts what it gets every year, as a percent of what current law gives it.</li>
+      <li><b>Move the sliders.</b> Each program's slider raises or cuts what it gets every year, as a percent of what current law gives it. Tap <i>↺ Reset</i> next to a slider to put just that one back to current law.</li>
       <li><b>Uncheck what you'd stop funding.</b> All of its money counts as savings. Turn on <i>Show what's set by law</i> to see which programs run automatically under existing law and which Congress sets each year, with a line where current law puts each slider.</li>
       <li><b>Add your own items.</b> Name a program and what it costs per year, like border security or child care.</li>
       <li><b>Set taxes and tariffs.</b> Bring in more or less from each source, or try a national lottery and choose how big. Open <i>Taxes on the highest earners</i> to raise or lower top tax rates, add a surtax on high incomes, or change the rates on investment income and corporate profits.</li>
@@ -245,7 +245,7 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
           <h3>Spending, per year</h3>
           <p class="cap">Slide to change a program from its current-law path. Uncheck to stop funding it. Dollar amounts are for fiscal 2027: green saves money, red costs money.</p>
           <label class="bcheck lawtoggle"><input type="checkbox" id="sLaw"> Show what's set by law</label>
-          <p class="cap lawleg" id="sLawLeg" hidden><span class="lawtag by">§ By law</span> runs automatically under existing law, like Social Security checks, until Congress changes the law. <span class="lawtag yr">↻ Yearly</span> is set by Congress each year in spending bills. The <i class="lawkey"></i> line on each slider is what current law sets it to; you can still slide past it. Taxes and tariffs below are all set by existing law.</p>
+          <p class="cap lawleg" id="sLawLeg" hidden><span class="lawtag by">§ By law</span> runs automatically under existing law, like Social Security checks, until Congress changes the law. <span class="lawtag yr">↻ Yearly</span> is set by Congress each year in spending bills. Taxes, tariffs and the top-earner rates below are all set by existing law, so they carry the <span class="lawtag by">§ By law</span> tag too. The <i class="lawkey"></i> line on every slider marks <b>current law</b>: what that program gets, or that tax brings in, if nothing changes. It shows on every slider, whatever its tag, and you can slide past it.</p>
           <div id="sSpend"></div>
           <div class="sadd">
             <h3>Your own items</h3>
