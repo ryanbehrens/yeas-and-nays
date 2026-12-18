@@ -211,16 +211,18 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
   </section>
 
   <section class="block" style="border-top:0">
-    <h2>How to play</h2>
+    <details class="bhow"><summary><h2>How to play</h2><span class="m">8 steps</span></summary>
     <ol class="bsteps">
       <li><b>Pick a starting point.</b> Start from current law, or load typical Republican or Democratic priorities and change them.</li>
       <li><b>Move the sliders.</b> Each program's slider raises or cuts what it gets every year, as a percent of what current law gives it.</li>
-      <li><b>Uncheck what you'd stop funding.</b> All of its money counts as savings.</li>
+      <li><b>Uncheck what you'd stop funding.</b> All of its money counts as savings. Turn on <i>Show what's set by law</i> to see which programs run automatically under existing law and which Congress sets each year, with a line where current law puts each slider.</li>
       <li><b>Add your own items.</b> Name a program and what it costs per year, like border security or child care.</li>
-      <li><b>Set taxes and tariffs.</b> Bring in more or less from each source, or try a national lottery. Open <i>Taxes on the highest earners</i> to raise or lower top tax rates, add a surtax on high incomes, or change the rates on investment income and corporate profits.</li>
+      <li><b>Set taxes and tariffs.</b> Bring in more or less from each source, or try a national lottery and choose how big. Open <i>Taxes on the highest earners</i> to raise or lower top tax rates, add a surtax on high incomes, or change the rates on investment income and corporate profits.</li>
       <li><b>Decide where your savings go.</b> Every dollar you save pays down the debt automatically. In <i>Your savings</i> you can send part of it back as a tax cut for everyone instead.</li>
       <li><b>Watch the result.</b> The boxes at the top show, in dollars, how much your changes save or put you in the red, this year and over ten years. The goal: by 2036, debt is a smaller share of the economy than it is today.</li>
+      <li><b>See what it would do.</b> <i>What your plan would do</i> lists who would pay more, what would get less and what happens to the debt. Download it as a summary or a spreadsheet. Tap the <i>i</i> on any slider to see what that program pays for and what cutting it would mean.</li>
     </ol>
+    </details>
   </section>
 
   <section id="sandbox" class="block">
@@ -242,6 +244,8 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
         <div class="card">
           <h3>Spending, per year</h3>
           <p class="cap">Slide to change a program from its current-law path. Uncheck to stop funding it. Dollar amounts are for fiscal 2027: green saves money, red costs money.</p>
+          <label class="bcheck lawtoggle"><input type="checkbox" id="sLaw"> Show what's set by law</label>
+          <p class="cap lawleg" id="sLawLeg" hidden><span class="lawtag by">§ By law</span> runs automatically under existing law, like Social Security checks, until Congress changes the law. <span class="lawtag yr">↻ Yearly</span> is set by Congress each year in spending bills. The <i class="lawkey"></i> line on each slider is what current law sets it to; you can still slide past it. Taxes and tariffs below are all set by existing law.</p>
           <div id="sSpend"></div>
           <div class="sadd">
             <h3>Your own items</h3>
@@ -254,7 +258,9 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
           <h3>Taxes and tariffs, per year</h3>
           <p class="cap">Change how much each source brings in. Rates aren't modeled: +10% means 10% more money from that source.</p>
           <div id="sRev"></div>
-          <label class="bcheck slot"><input type="checkbox" id="sLottery"> Start a national lottery <span class="m" id="sLotAmt"></span></label>
+          <div class="shead slot"><label class="bcheck"><input type="checkbox" id="sLottery"> Start a national lottery</label><button type="button" class="sinfo" data-info="lot" aria-expanded="false" aria-controls="si-lot" aria-label="What a national lottery means">i</button></div>
+          <div class="sinfotxt" id="si-lot" hidden><p id="sLotAmt"></p><p>Lotteries are run by 45 states today; a national one would compete with them, so some of this money would come out of state budgets. Lower-income households tend to spend a bigger share of their income on tickets.</p></div>
+          <div class="srow lot" id="sLotRow" hidden><label class="sname" for="sLotSize"><span>How big</span></label><input type="range" id="sLotSize" min="25" max="300" step="25" value="100" aria-label="Size of the national lottery, as a percent of what all state lotteries keep together"><span class="sval" id="sLotVal"></span><p class="cap">Percent of what all state lotteries keep together after prizes.</p></div>
           <details class="srich" id="sRichBox">
             <summary>Taxes on the highest earners <span class="m" id="sRichSum"></span></summary>
             <p class="cap">Change tax rates directly, in percentage points. Estimates are the Joint Committee on Taxation's, from CBO's December 2026 options report, for a 2-point change; other sizes are scaled from that, so big changes are rougher. These add to the sliders above.</p>
@@ -270,13 +276,19 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
         <div class="card"><h3>Yearly deficit or surplus</h3><p class="cap">Billions of dollars. Below zero is a deficit.</p><div class="chart" id="sDef"></div><div class="legend" id="sLeg3"></div></div>
       </div>
     </div>
+    <div class="card sconseq" id="sConseq">
+      <h3>What your plan would do</h3>
+      <p class="cap">Every change from current law, biggest first, with what it means for the people who pay or the programs that get the money. Hypothetical: it assumes nobody changes what they do in response.</p>
+      <div id="sCqBody"></div>
+      <div class="cqdl"><button type="button" class="pbtn" id="sDlTxt">Download summary</button><button type="button" class="pbtn" id="sDlCsv">Download spreadsheet</button></div>
+    </div>
     <p class="note">This is a simple calculator, not a forecast. It doesn't model how the economy reacts: big tax or spending changes would change growth, interest rates and how much each tax brings in. Interest is the one thing it does adjust: more debt means more interest at CBO's projected rates, and less debt means less. Your plan is saved in this browser.</p>
   </section>
 
   <section id="method" class="block">
     <div class="method"><b>How this works.</b>
       <p><b>Current law</b>: Congressional Budget Office, <i>The Budget and Economic Outlook: 2026 to 2036</i> (February 2026), starting from Treasury's actual spending, revenue and debt for fiscal 2026. See <a href="budget.html#method">The Budget</a> for how each category's path is built.</p>
-      <p><b>The math</b>: your percent changes apply to each year's current-law amount from fiscal 2027 on. Your savings each year are what your cuts, unchecked programs, tax increases and lottery bring in, minus what your new spending and tax cuts cost. Savings pay down debt unless you send a share back as a tax cut for everyone; a shortfall is borrowed. The tax rate levers use the Joint Committee on Taxation's estimates in CBO's <i>Options for Reducing the Deficit: 2027 to 2036</i> (December 2026), scaled per percentage point and spread over the years in line with that tax's current-law path. Extra interest each year is CBO's average interest rate times the extra debt at the end of the year before. A national lottery is assumed to keep what all state lotteries kept in 2024 (U.S. Census Bureau), growing with the economy; in practice it would compete with them.</p>
+      <p><b>The math</b>: your percent changes apply to each year's current-law amount from fiscal 2027 on. Your savings each year are what your cuts, unchecked programs, tax increases and lottery bring in, minus what your new spending and tax cuts cost. Savings pay down debt unless you send a share back as a tax cut for everyone; a shortfall is borrowed. The tax rate levers use the Joint Committee on Taxation's estimates in CBO's <i>Options for Reducing the Deficit: 2027 to 2036</i> (December 2026), scaled per percentage point and spread over the years in line with that tax's current-law path. Extra interest each year is CBO's average interest rate times the extra debt at the end of the year before. A national lottery at 100% is assumed to keep what all state lotteries kept together in 2024 (U.S. Census Bureau), growing with the economy, and the size slider scales that; in practice it would compete with them. <i>What your plan would do</i> repeats each change in plain words; the notes behind each <i>i</i> button are this site's general descriptions of what each category pays for. <i>Set by law</i> follows CBO's baseline: a category is marked by law when CBO projects it with mandatory spending (Social Security, Medicare, Medicaid and other programs that pay out automatically under existing law) and yearly when CBO projects it with discretionary spending, set in annual appropriations. Several categories mix both; the mark shows where most of the money sits.</p>
       <p><b>Party plans</b>: positions from the 2024 Republican and Democratic platforms (The American Presidency Project, UC Santa Barbara). The percentage sizes are this site's illustration of each platform's direction, not either party's official budget, and neither party has published a full 10-year budget with these numbers.</p>
     </div>
   </section>
