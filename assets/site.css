@@ -474,3 +474,30 @@ section.block > h2 .bexp{vertical-align:middle;margin-left:8px}
 .srow.rich .cap{grid-column:1/-1;margin:0;font-size:12px;color:var(--muted)}
 .srow.rich .cap a{color:var(--ink-2)}
 @media (max-width:600px){.sledger{grid-template-columns:1fr}.srow.rich input[type=range]{grid-column:1/-1;grid-row:2}}
+
+/* Your Budget, round 4: info buttons, lottery size, consequences, How to play */
+.shead{display:flex;align-items:center;gap:6px;min-width:0}
+.shead .sname{flex:1 1 auto;min-width:0}
+.sinfo{flex:none;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);font:italic 600 12px/20px Georgia,serif;cursor:pointer;padding:0}
+.sinfo[aria-expanded=true]{background:var(--accent);color:var(--surface);border-color:var(--accent)}
+.sinfotxt{grid-column:1/-1;margin:2px 0 6px;padding:8px 12px;border-radius:8px;background:var(--surface-2,color-mix(in srgb,var(--line) 35%,transparent));font-size:12.5px;line-height:1.45;color:var(--ink-2)}
+.sinfotxt p{margin:4px 0}
+.sinfotxt .m{color:var(--muted)}
+.shead.slot{margin-top:10px}
+.shead.slot + .sinfotxt{margin-top:6px}
+.srow.lot .cap{grid-column:1/-1;margin:0;font-size:12px;color:var(--muted)}
+.cqlink{display:block;margin-top:8px;font-size:12.5px;color:var(--accent);text-decoration:none}
+.sconseq{margin-top:16px}
+.sconseq h4{margin:14px 0 6px;font-size:13px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.cqlist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.cqlist li{padding:7px 10px 7px 12px;border-left:3px solid var(--line);font-size:13.5px;line-height:1.45;background:var(--surface)}
+.cqlist li.cq-save{border-left-color:var(--debt-3)}
+.cqlist li.cq-cost{border-left-color:var(--loss)}
+.cqdl{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.bhow > summary{cursor:pointer;list-style:none;display:flex;align-items:baseline;gap:10px}
+.bhow > summary::-webkit-details-marker{display:none}
+.bhow > summary h2{display:inline;margin:0}
+.bhow > summary::before{content:"▸";color:var(--accent);font-size:18px}
+.bhow[open] > summary::before{content:"▾"}
+.bhow > summary .m{color:var(--muted);font-size:13px}
+@media (max-width:600px){.srow .sinfotxt{grid-row:auto}}

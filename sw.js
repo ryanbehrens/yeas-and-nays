@@ -5,7 +5,7 @@
 //   falls back to the last copy you viewed when offline.
 // - Same-origin files (scripts, maps, portraits, icons): served from cache,
 //   refreshed in the background.
-const CACHE = 'yeas-nays-v8';
+const CACHE = 'yeas-nays-v9';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.add('/')).catch(() => {}));

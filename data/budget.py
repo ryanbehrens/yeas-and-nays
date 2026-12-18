@@ -102,22 +102,94 @@ TAX_OPTIONS = [
     {"key": "top_rate", "base": "individual", "label": "Top two income tax brackets (35% and 37%)", "unit": "points",
      "min": -5, "max": 10, "scored": 2, "ten_year": 353.3, "first_year": 24.5,
      "about": "The rates on the highest slices of income, about $250,000 and up for single filers.",
-     "url": "https://www.cbo.gov/budget-options/62984"},
+     "url": "https://www.cbo.gov/budget-options/62984",
+     "who": "The highest earners", "now": 37, "rate_name": "top income tax rate",
+     "up": "Takes more from each extra dollar earned above about $250,000. Lowering it is a tax cut for the same people."},
     {"key": "surtax", "base": "individual", "label": "Surtax on income over $300,000 ($600,000 for couples)", "unit": "points",
      "min": 0, "max": 10, "scored": 2, "ten_year": 455.4, "first_year": None,
      "about": "An extra tax on adjusted gross income above the threshold, on top of regular rates.",
-     "url": "https://www.cbo.gov/budget-options/62985"},
+     "url": "https://www.cbo.gov/budget-options/62985",
+     "who": "People with income over $300,000 ($600,000 for couples)", "now": 0, "rate_name": "surtax",
+     "up": "Only income above the line is taxed: a single person with $400,000 of income would pay it on $100,000."},
     {"key": "capgains", "base": "individual", "label": "Capital gains and dividends (top rate 20%)", "unit": "points",
      "min": -5, "max": 10, "scored": 2, "ten_year": 129.0, "first_year": 2.6,
      "about": "Tax on profits from selling stock and other investments held over a year, and on most dividends. Most of it is paid by high earners.",
-     "url": "https://www.cbo.gov/budget-options/62992"},
+     "url": "https://www.cbo.gov/budget-options/62992",
+     "who": "Investors with large capital gains and dividends", "now": 20, "rate_name": "top capital gains rate",
+     "up": "Investors keep less when they sell at a profit. Some would hold on to investments longer to put off the tax, which is why each point brings in less than you might expect."},
     {"key": "corp_rate", "base": "corporate", "label": "Corporate income tax rate (now 21%)", "unit": "points",
      "min": -6, "max": 7, "scored": 2, "ten_year": 309.8, "first_year": 18.1,
      "about": "The rate on corporate profits. Economists generally find it falls mostly on shareholders, and partly on workers.",
-     "url": "https://www.cbo.gov/budget-options/62998"},
+     "url": "https://www.cbo.gov/budget-options/62998",
+     "who": "Corporations and their shareholders", "now": 21, "rate_name": "corporate tax rate",
+     "up": "Companies keep less profit, which can mean lower dividends or stock prices, and partly lower wages. Lowering it does the opposite."},
 ]
 TAX_OPTIONS_REPORT = {"title": "CBO, Options for Reducing the Deficit: 2027 to 2036 (December 2026)",
                       "url": "https://www.cbo.gov/system/files/2026-12/62259-budget-options.pdf"}
+
+# Plain words for "What your plan would do" in Your Budget: what each spending category pays for, and who pays each
+# revenue source. Written for this site from the category names above (OMB budget functions); no figures.
+PAYS = {
+    "defense": "troops' pay, weapons, bases and military operations",
+    "socsec": "monthly retirement, survivor and disability checks",
+    "medicare": "health insurance for people 65 and older and some people with disabilities",
+    "health": "Medicaid, ACA marketplace subsidies and public health agencies like the CDC and NIH",
+    "income": "food aid (SNAP), unemployment benefits, housing aid, refundable tax credits and federal retirees' pensions",
+    "veterans": "veterans' disability pay, pensions, VA health care and GI Bill benefits",
+    "education": "aid to schools, Pell Grants, student loans and job training",
+    "transport": "highways, air traffic control, transit and rail",
+    "justice": "federal courts, the FBI, federal prisons and border and immigration enforcement",
+    "intl": "embassies, diplomacy and foreign aid",
+    "environment": "national parks, public lands, water projects and pollution control",
+    "science": "NASA, the National Science Foundation and other research",
+    "community": "disaster relief (FEMA) and local development grants",
+    "agriculture": "farm subsidies, crop insurance and farm research",
+    "govt": "the IRS, Congress, the White House and other central offices",
+    "energy": "energy research, nuclear cleanup and federal power programs",
+    "commerce": "deposit insurance, the Postal Service and small business loans",
+}
+REV_WHO = {  # key: [who, what they'd pay, a note or ""]
+    "individual": ["People", "in income taxes", ""],
+    "payroll": ["Workers and employers", "in payroll taxes", ""],
+    "corporate": ["Corporations", "in corporate income taxes", ""],
+    "customs": ["Importers", "in tariffs", "Importers often pass tariffs on to shoppers in higher prices."],
+    "excise": ["Buyers of gas, alcohol, tobacco and airline tickets", "in excise taxes", ""],
+    "estate": ["Large estates", "in estate and gift taxes", ""],
+    "misc": ["Fees, fines and Federal Reserve earnings", "", ""],
+}
+
+# The "i" notes on each Your Budget slider: what cutting a program would mean in practice, and what raising or
+# lowering each revenue source means. Written for this site in general terms; no figures (the page adds the dollars).
+CUT = {
+    "defense": "Fewer troops, ships, aircraft or weapons programs, less training and maintenance, or closed bases.",
+    "socsec": "Smaller monthly checks for current or future retirees, survivors and people with disabilities, or a later retirement age. Many retirees get most of their income from Social Security.",
+    "medicare": "Lower payments to doctors, hospitals and drug companies, higher premiums or copays for people on Medicare, or a later age to qualify. Doctors paid less may take fewer Medicare patients.",
+    "health": "Mostly Medicaid, which covers low-income families, people with disabilities and most nursing home care, and ACA marketplace subsidies, so fewer people would have health insurance. Also less medical research and disease control.",
+    "income": "Smaller or fewer benefits for food aid, unemployment, housing and refundable tax credits, which mostly go to low-income families, or lower pensions for federal retirees.",
+    "veterans": "Lower disability pay or pensions, longer waits or fewer services at VA hospitals and clinics, or smaller GI Bill benefits.",
+    "education": "Less federal money for schools serving low-income students and students with disabilities, smaller Pell Grants and fewer job training programs. Most school money comes from states and towns, not Washington.",
+    "transport": "Fewer highway and bridge repairs, less money for transit and rail, and slower upgrades to air traffic control.",
+    "justice": "Fewer federal agents, prosecutors and judges, and less border and immigration enforcement.",
+    "intl": "Less foreign aid, including health and food programs abroad, and fewer diplomats and embassies.",
+    "environment": "Less upkeep of national parks and public lands, fewer water and flood control projects, and less pollution cleanup and enforcement.",
+    "science": "Fewer NASA missions and fewer research grants to universities and labs.",
+    "community": "Less disaster relief after hurricanes, floods and fires, and fewer local development grants.",
+    "agriculture": "Smaller farm subsidies and less crop insurance support, which can matter a lot to farms in a bad year, and less farm research.",
+    "govt": "A smaller IRS, which may collect less of the tax that's owed, and leaner central offices.",
+    "energy": "Less energy research and slower cleanup of old nuclear weapons sites.",
+    "commerce": "Less for the Postal Service and small business loans. This category swings a lot from year to year because of deposit insurance.",
+}
+REV_INFO = {  # key: [what it is, if you raise it, if you lower it]
+    "individual": ["Tax on wages, salaries, investment income and many small businesses' profits. It's the government's biggest source of money.",
+                   "Higher rates or fewer deductions and credits, so most households would pay more.", "A tax cut for most households."],
+    "payroll": ["Taxes on wages that pay for Social Security and Medicare, split between workers and employers.",
+                "More taken from each paycheck, or taxing wages above the cap that applies today.", "Bigger paychecks, but less money for Social Security and Medicare."],
+    "corporate": ["Tax on corporate profits.", "Companies keep less profit, which can mean lower dividends or stock prices, and partly lower wages.", "Companies keep more profit."],
+    "customs": ["Taxes on imported goods, paid by the importer.", "Higher prices on imported goods and on things made from them, and other countries may answer with tariffs of their own.", "Cheaper imports."],
+    "excise": ["Taxes on specific things: gas, alcohol, tobacco, airline tickets and a few others.", "Higher prices on those things.", "Lower prices on those things."],
+    "estate": ["Tax on very large estates when someone dies, and on very large gifts. Only a small share of estates pay it.", "Bigger estates pay more, or the tax starts at a smaller estate.", "Heirs to large estates keep more."],
+    "misc": ["Federal Reserve earnings, fees and fines.", "Higher fees and fines.", "Lower fees and fines."],
+}
 
 # ---------------------------------------------------------------------------------------------------------------
 # The debt limit. 1940-2004: OMB Historical Tables, Table 7.3 "Statutory Limits on Federal Debt: 1940-Current"
