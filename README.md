@@ -16,10 +16,19 @@ Supreme Court rulings that moved the numbers.
 - `budget.html` — The Budget: federal spending by category and revenue by source (fiscal 2014 on, from Treasury), CBO's projection to 2036, every debt limit change since 1917 and why (grouped by decade), with Explain panels and a choice of chart types.
 - `your-budget.html` — Your Budget: a balance-the-budget sandbox with how-to steps, dollar totals for what your changes save or cost, tax rate levers for the highest earners (CBO estimates), an "i" note on each slider, a plain-words list of what your plan would do with a summary and spreadsheet download, and typical Republican and Democratic starting points, linked from a button at the top of The Budget. For both pages: data in `data/budget.py` (sources noted there and in `data/raw/budget/SOURCES.txt`); `python3 data/build_budget_data.py` writes `assets/budget-data.js`, then `python3 data/build_budget.py` writes both pages; charts in `assets/budget.js`.
 - `presidents.html` — every president; `presidents/<name>.html` — deep dives for all 45 presidents.
-- `ask.html` — **Ask the Ledger** (experimental): ask a question in plain English and get an answer from the site's data, with sources. The answering code is in `ledger_qa/`, the endpoint is `api/ask.py` (needs `ANTHROPIC_API_KEY` in Vercel), and the test suite that measures it is in [`evals/`](evals/README.md). Linked from the menu and from the box at the top of the home page, which shows the answer in place (both use `assets/ask.js`). `LEDGER_MODEL` in Vercel picks the model.
+- `ask.html` — **Ask the Ledger** (experimental, **switched off for now**: see [Feature switches](#feature-switches)): ask a question in plain English and get an answer from the site's data, with sources. The answering code is in `ledger_qa/`, the endpoint is `api/ask.py` (needs `ANTHROPIC_API_KEY` in Vercel), and the test suite that measures it is in [`evals/`](evals/README.md). Linked from the menu and from the box at the top of the home page, which shows the answer in place (both use `assets/ask.js`). `LEDGER_MODEL` in Vercel picks the model.
 - `evals.html` — How Ask the Ledger is tested: the test set and published eval scores as charts, read from `evals/scorecards/index.json` (written by `python evals/publish.py`).
 
-## Adding president portraits
+## Feature switches
+`features.json` turns whole features on or off. Right now it has one switch, `"ask"`, for Ask the Ledger, and it is `false`.
+
+While `"ask"` is `false`:
+- every page hides its Ask menu link, the question box at the top of the home page and the other links to Ask;
+- `ask.html` shows a short "coming soon" note in place of the question form;
+- `api/ask.py` refuses every question with a 503 before it calls the model, even if someone posts to `/api/ask` directly.
+
+The code for Ask, the evals and the published scores all stay as they are. To turn Ask back on, set `"ask": true` in `features.json`, run `python3 data/features.py` (it shows or hides the marked parts of every page in place), then commit and push. Page parts that belong to a feature carry `data-feature="ask"` (shown only when on) or `data-feature="!ask"` (shown only when off); the page builders read the same file, so rebuilt pages always match it.
+
 Run `sh scripts/get-portraits.sh` from the project folder. It downloads every official portrait
 (Library of Congress, public domain) into `portraits-to-crop/`, already named for the site
 (`washington.jpg` … `biden.jpg`). Crop any you like to 4:5 (optional; the site crops automatically),

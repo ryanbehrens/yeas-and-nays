@@ -8,10 +8,12 @@ They check the lookups, the graders, the test cases themselves, and the answer l
 import json
 import os
 import sys
+import tempfile
 import threading
 import unittest
 import urllib.error
 import urllib.request
+from unittest import mock
 from http.server import HTTPServer
 from types import SimpleNamespace as NS
 
@@ -252,9 +254,7 @@ class Judge(unittest.TestCase):
 
 
 class Endpoint(unittest.TestCase):
-    def test_without_a_key_it_says_not_set_up(self):
-        import ask
-        old = os.environ.pop("ANTHROPIC_API_KEY", None)
+    def post(self, ask):
         server = HTTPServer(("127.0.0.1", 0), ask.handler)
         threading.Thread(target=server.serve_forever, daemon=True).start()
         try:
@@ -262,13 +262,63 @@ class Endpoint(unittest.TestCase):
                                          headers={"Content-Type": "application/json"}, method="POST")
             with self.assertRaises(urllib.error.HTTPError) as ctx:
                 urllib.request.urlopen(req, timeout=5)
-            self.assertEqual(ctx.exception.code, 503)
-            self.assertEqual(json.load(ctx.exception)["error"], "not_configured")
+            return ctx.exception.code, json.load(ctx.exception)
         finally:
             server.shutdown()
             server.server_close()
+
+    def test_without_a_key_it_says_not_set_up(self):
+        import ask
+        old = os.environ.pop("ANTHROPIC_API_KEY", None)
+        try:
+            with mock.patch.object(ask, "ask_enabled", return_value=True):
+                code, body = self.post(ask)
+            self.assertEqual(code, 503)
+            self.assertEqual(body["error"], "not_configured")
+        finally:
             if old is not None:
                 os.environ["ANTHROPIC_API_KEY"] = old
+
+    def test_switched_off_it_never_calls_the_model(self):
+        import ask, ledger_qa
+        with mock.patch.dict(os.environ, {"ANTHROPIC_API_KEY": "test-key"}), \
+             mock.patch.object(ask, "ask_enabled", return_value=False), \
+             mock.patch.object(ledger_qa, "answer", side_effect=AssertionError("model was called")) as answer:
+            code, body = self.post(ask)
+        self.assertEqual(code, 503)
+        self.assertEqual(body["error"], "disabled")
+        answer.assert_not_called()
+
+    def test_switch_reads_features_json(self):
+        import ask
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "features.json")
+            with mock.patch.object(ask, "FEATURES", p):
+                self.assertFalse(ask.ask_enabled())          # missing file: off
+                for text, want in (('{"ask": true}', True), ('{"ask": false}', False), ('{}', False), ('not json', False)):
+                    with open(p, "w") as f:
+                        f.write(text)
+                    self.assertEqual(ask.ask_enabled(), want, text)
+
+
+class Features(unittest.TestCase):
+    def test_pages_show_and_hide_marked_parts(self):
+        sys.path.insert(0, os.path.join(ROOT, "data"))
+        import features
+        page = '<a href="ask.html" aria-current="page" data-feature="ask">Ask</a><div data-feature="!ask" hidden>Soon</div>'
+        off = features.apply(page, {"ask": False})
+        self.assertIn('data-feature="ask" hidden>Ask', off)
+        self.assertIn('data-feature="!ask">Soon', off)
+        self.assertEqual(features.apply(off, {"ask": True}), features.apply(page, {"ask": True}))
+        self.assertNotIn("hidden>Ask", features.apply(off, {"ask": True}))
+
+    def test_live_pages_match_the_switch(self):
+        sys.path.insert(0, os.path.join(ROOT, "data"))
+        import features
+        for name in ("index.html", "ask.html", "evals.html", "presidents.html"):
+            with open(os.path.join(ROOT, name), encoding="utf-8") as f:
+                text = f.read()
+            self.assertEqual(features.apply(text), text, f"{name} is out of step with features.json: run python3 data/features.py")
 
 
 if __name__ == "__main__":

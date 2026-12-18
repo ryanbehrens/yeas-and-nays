@@ -1,8 +1,10 @@
 """Vercel serverless function for Ask the Ledger: POST /api/ask with {"question": "..."}.
 
-Needs the ANTHROPIC_API_KEY environment variable in Vercel. Without it, the page shows a
-friendly "not set up yet" message instead of calling the API. Set LEDGER_DISABLED=1 to turn
-the feature off without a redeploy of code.
+Off unless "ask" is true in features.json at the project root (the same switch that shows or
+hides Ask on the pages; see data/features.py). While it is off, every question is refused
+before the model is called. Also needs the ANTHROPIC_API_KEY environment variable in Vercel;
+without it, the page shows a friendly "not set up yet" message instead of calling the API.
+Set LEDGER_DISABLED=1 to turn the feature off without a redeploy of code.
 """
 import json
 import os
@@ -10,12 +12,23 @@ import sys
 import time
 from http.server import BaseHTTPRequestHandler
 
-sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+sys.path.insert(0, ROOT)
+FEATURES = os.path.join(ROOT, "features.json")
 
 MAX_QUESTION_CHARS = 300
 RATE_LIMIT = 10          # questions per visitor...
 RATE_WINDOW = 60 * 60    # ...per hour. Best effort: each serverless instance keeps its own count.
 _recent = {}
+
+
+def ask_enabled():
+    """True only when features.json says "ask": true. A missing or broken file means off."""
+    try:
+        with open(FEATURES) as f:
+            return json.load(f).get("ask") is True
+    except (OSError, ValueError, AttributeError):
+        return False
 
 
 def _rate_limited(ip):
@@ -42,6 +55,8 @@ class handler(BaseHTTPRequestHandler):
         self._send(405, {"error": "method_not_allowed", "message": "Send a POST with a question."})
 
     def do_POST(self):
+        if not ask_enabled():
+            return self._send(503, {"error": "disabled", "message": "Ask the Ledger is coming soon."})
         if os.environ.get("LEDGER_DISABLED") == "1" or not os.environ.get("ANTHROPIC_API_KEY"):
             return self._send(503, {"error": "not_configured", "message": "Ask the Ledger isn't switched on yet."})
 

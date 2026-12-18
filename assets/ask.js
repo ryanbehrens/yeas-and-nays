@@ -17,7 +17,7 @@ function askLedger(o) {
       .then(function (x) {
         var s = x[0], j = x[1];
         if (s === 200) show(j.answer, j.declined, j.sources);
-        else if (s === 503) show('Ask the Ledger isn\'t switched on yet. Check back soon.', true);
+        else if (s === 503) show(j.message || 'Ask the Ledger isn\'t switched on yet. Check back soon.', true);
         else show(j.message || 'Something went wrong. Please try again.', true);
       })
       .catch(function () { show('Could not reach the server. Please try again.', true); })

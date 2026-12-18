@@ -6,6 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from presidents_data import PRESIDENTS
 from political import PRESIDENTS as ALL_PRES, FED_MINWAGE
 import seo
+import features
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 RAW = os.path.join(os.path.dirname(__file__), "raw")
@@ -102,7 +103,7 @@ def head(title, desc, up, current="presidents", path="/", image="/assets/og/site
       <a href="{up}lines.html"{' aria-current="page"' if current == "lines" else ""}>The Lines</a>
       <a href="{up}budget.html"{' aria-current="page"' if current == "budget" else ""}>The Budget</a>
       <a href="{up}bench.html"{' aria-current="page"' if current == "bench" else ""}>The Bench</a>
-      <a href="{up}ask.html"{' aria-current="page"' if current == "ask" else ""}>Ask</a>
+      <a href="{up}ask.html"{' aria-current="page"' if current == "ask" else ""}{features.attrs("ask")}>Ask</a>
       <span title="Coming soon: discussion and posts">The Floor <i>Soon</i></span>
     </nav>
   </header>

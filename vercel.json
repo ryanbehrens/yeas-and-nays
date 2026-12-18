@@ -22,7 +22,7 @@
   ],
   "functions": {
     "api/ask.py": {
-      "includeFiles": "{ledger_qa/**,app/data.js}",
+      "includeFiles": "{ledger_qa/**,app/data.js,features.json}",
       "maxDuration": 60
     }
   }
