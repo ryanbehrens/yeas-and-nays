@@ -214,7 +214,7 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
     <details class="bhow"><summary><h2>How to play</h2><span class="m">8 steps</span></summary>
     <ol class="bsteps">
       <li><b>Pick a starting point.</b> Start from current law, or load typical Republican or Democratic priorities and change them.</li>
-      <li><b>Move the sliders.</b> Each program's slider raises or cuts what it gets every year, as a percent of what current law gives it.</li>
+      <li><b>Move the sliders.</b> Each program's slider raises or cuts what it gets every year, as a percent of what current law gives it. Tap <i>↺ Reset</i> next to a slider to put just that one back to current law.</li>
       <li><b>Uncheck what you'd stop funding.</b> All of its money counts as savings. Turn on <i>Show what's set by law</i> to see which programs run automatically under existing law and which Congress sets each year, with a line where current law puts each slider.</li>
       <li><b>Add your own items.</b> Name a program and what it costs per year, like border security or child care.</li>
       <li><b>Set taxes and tariffs.</b> Bring in more or less from each source, or try a national lottery and choose how big. Open <i>Taxes on the highest earners</i> to raise or lower top tax rates, add a surtax on high incomes, or change the rates on investment income and corporate profits.</li>
