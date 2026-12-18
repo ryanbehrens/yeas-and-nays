@@ -451,10 +451,20 @@
     const ipanel = (id, html) => `<div class="sinfotxt" id="si-${id}" hidden>${html}</div>`;
     const totOut = sum(FK.map(k => base(k, SY[0]))), totRev = sum(RK.map(k => baseR(k, SY[0])));
     const shr = (v, t) => { const p = v / t * 100; return p < 1 ? "under 1%" : Math.round(p) + "%"; };
+    // "Set by law": CBO's baseline counts Social Security, Medicare, Medicaid and the other mandatory programs as spending that
+    // runs automatically under existing law; everything in the discretionary lines is set each year in spending bills. Each
+    // category follows the CBO line it's projected with (its "cbo" field), which is where most of its money sits.
+    const byLaw = f => !["defense", "nondefense"].includes(f.cbo);
+    const lawTag = f => byLaw(f) ? `<span class="lawtag by" title="Mostly set by existing law: it runs automatically unless Congress changes the law">§ By law</span>`
+      : `<span class="lawtag yr" title="Mostly set each year by Congress in spending bills">↻ Yearly</span>`;
+    // The current-law line on a slider: the value 0, placed where the thumb's centre sits.
+    const rng = (min, max, attrs) => { const p = (0 - min) / (max - min);
+      return `<div class="srange"><input type="range" min="${min}" max="${max}" ${attrs}><i class="lawmark" style="left:calc(8px + ${p.toFixed(4)} * (100% - 16px))" title="Current law"></i></div>`; };
     function spendInfo(f){
       const b = base(f.key, SY[0]), pays = (B.pays || {})[f.key], cut = (B.cut || {})[f.key];
       return (pays ? `<p><b>What it pays for:</b> ${esc(pays)}.</p>` : "")
         + `<p><b>Under current law:</b> ${fmtB(b)} in FY${SY[0]}, ${shr(b, totOut)} of all federal spending.</p>`
+        + `<p><b>Set by:</b> ${byLaw(f) ? "mostly existing law. The money goes out automatically to everyone who qualifies, so cutting it means Congress passing a new law." : "mostly Congress each year, in spending bills. Cutting it means approving less in next year's bills."}</p>`
         + (cut ? `<p><b>If you cut it:</b> ${esc(cut)} Unchecking it ends all federal money for it.</p>` : "")
         + `<p><b>If you raise it:</b> more money for the same things.</p>`;
     }
@@ -466,14 +476,14 @@
     }
     function buildControls(){
       $("#sSpend").innerHTML = SF.map(f => { const s = S.spend[f.key]; return `<div class="srow${s.on ? "" : " off"}" data-k="${f.key}">
-        <div class="shead"><label class="sname"><input type="checkbox" ${s.on ? "checked" : ""} data-on="${f.key}"><i class="sw" style="background:${col(f.key)}"></i><span>${esc(short(f.label))}</span></label>${ib(f.key, short(f.label))}</div>
-        <input type="range" min="-100" max="100" step="1" value="${s.pct}" data-pct="${f.key}" aria-label="${esc(short(f.label))}: percent change" ${s.on ? "" : "disabled"}>
+        <div class="shead"><label class="sname"><input type="checkbox" ${s.on ? "checked" : ""} data-on="${f.key}"><i class="sw" style="background:${col(f.key)}"></i><span>${esc(short(f.label))}</span></label>${lawTag(f)}${ib(f.key, short(f.label))}</div>
+        ${rng(-100, 100, `step="1" value="${s.pct}" data-pct="${f.key}" aria-label="${esc(short(f.label))}: percent change" ${s.on ? "" : "disabled"}`)}
         <span class="sval" id="sv-${f.key}"></span>${ipanel(f.key, spendInfo(f))}</div>`; }).join("");
       $("#sRev").innerHTML = RV.map(r => `<div class="srow" data-r="${r.key}"><div class="shead"><label class="sname"><i class="sw" style="background:${col(r.key)}"></i><span>${esc(short(r.label))}</span></label>${ib("r-" + r.key, short(r.label))}</div>
-        <input type="range" min="-100" max="${r.key === "customs" ? 200 : 100}" step="1" value="${S.rev[r.key]}" data-rev="${r.key}" aria-label="${esc(short(r.label))}: percent change">
+        ${rng(-100, r.key === "customs" ? 200 : 100, `step="1" value="${S.rev[r.key]}" data-rev="${r.key}" aria-label="${esc(short(r.label))}: percent change"`)}
         <span class="sval" id="rv-${r.key}"></span>${ipanel("r-" + r.key, revInfo(r))}</div>`).join("");
       $("#sRich").innerHTML = TO.map(o => `<div class="srow rich" data-o="${o.key}"><div class="shead"><label class="sname" for="ro-${o.key}"><span>${esc(o.label)}</span></label>${ib("o-" + o.key, o.label)}</div>
-        <input type="range" id="ro-${o.key}" min="${o.min}" max="${o.max}" step="1" value="${S.rich[o.key] || 0}" data-rich="${o.key}" aria-label="${esc(o.label)}: change in percentage points">
+        ${rng(o.min, o.max, `id="ro-${o.key}" step="1" value="${S.rich[o.key] || 0}" data-rich="${o.key}" aria-label="${esc(o.label)}: change in percentage points"`)}
         <span class="sval" id="ov-${o.key}"></span><p class="cap">${esc(o.about)} <a href="${esc(o.url)}" rel="noopener">CBO estimate</a>: ${fmtB(o.ten_year / o.scored)} over ten years for each point.</p>${ipanel("o-" + o.key, `<p><b>Who pays:</b> ${esc(o.who)}.</p><p><b>What a change does:</b> ${esc(o.up || "")}</p>`)}</div>`).join("");
       if (TO.some(o => S.rich[o.key])) $("#sRichBox").open = true;
       $("#sLottery").checked = !!S.lottery;
@@ -517,6 +527,10 @@
       <label class="stax" id="sSplit"><span id="sSplitTxt"></span>
       <input type="range" id="sTax" min="0" max="100" step="5" value="${S.tax}" aria-label="Share of your savings returned as a tax cut for everyone"></label>
       <p class="note">Savings pay down the debt automatically. Slide right to send part back as a tax cut for everyone instead.</p>`;
+    const LAWKEY = "yn-budget-law", setLaw = on => { $("#sandbox").classList.toggle("law-on", on); $("#sLaw").checked = on; $("#sLawLeg").hidden = !on; try { localStorage.setItem(LAWKEY, on ? "1" : "0"); } catch (e) {} };
+    let lawOn = false; try { lawOn = localStorage.getItem(LAWKEY) === "1"; } catch (e) {}
+    setLaw(lawOn);
+    $("#sLaw").addEventListener("change", e => setLaw(e.target.checked));
     $("#sandbox").addEventListener("click", e => { const b = e.target.closest(".sinfo"); if (!b) return; e.preventDefault();
       const p = document.getElementById("si-" + b.dataset.info), open = p.hidden; p.hidden = !open; b.setAttribute("aria-expanded", String(open)); });
     $("#sTax").addEventListener("input", e => { S.tax = +e.target.value; markEdited(); update(); });

@@ -2,7 +2,7 @@
 
 *How America got here, one vote at a time.*
 
-> **Work in progress:** The Budget (`budget.html`) and Your Budget (`your-budget.html`) are live, from pull requests #6, #7 and #8. The next round is on the `budget-consequences` branch: a size slider for the national lottery, "What your plan would do" (who pays more, what gets less, what happens to the debt) with a download as a summary or spreadsheet, an "i" note on every slider, and a collapsible How to play. Notes from the first build: [BUDGET_HANDOFF.md](BUDGET_HANDOFF.md).
+> **Work in progress:** The Budget (`budget.html`) and Your Budget (`your-budget.html`) are live, from pull requests #6, #7 and #8. The next round is on the `budget-consequences` branch: a size slider for the national lottery, "What your plan would do" (who pays more, what gets less, what happens to the debt) with a download as a summary or spreadsheet, an "i" note on every slider, a "Show what's set by law" toggle with a current-law line on each slider, and a collapsible How to play. Notes from the first build: [BUDGET_HANDOFF.md](BUDGET_HANDOFF.md).
 
 **The Ledger**, the first section, is an interactive timeline of U.S. history from 1776 to today: national debt, deficits, interest,
 debt-to-GDP, the minimum wage, presidential elections by state, and the landmark laws and
