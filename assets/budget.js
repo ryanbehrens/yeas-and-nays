@@ -459,6 +459,7 @@
     const byLaw = f => !["defense", "nondefense"].includes(f.cbo);
     const lawTag = f => byLaw(f) ? `<span class="lawtag by" title="Mostly set by existing law: it runs automatically unless Congress changes the law">§ By law</span>`
       : `<span class="lawtag yr" title="Mostly set each year by Congress in spending bills">↻ Yearly</span>`;
+    const lawTagTax = `<span class="lawtag by" title="Set by existing law: the tax code and tariff schedules stay in place unless changed">§ By law</span>`;
     // The current-law line on a slider: the value 0, placed where the thumb's centre sits.
     const rng = (min, max, attrs) => { const p = (0 - min) / (max - min);
       return `<div class="srange"><input type="range" min="${min}" max="${max}" ${attrs}><i class="lawmark" style="left:calc(8px + ${p.toFixed(4)} * (100% - 16px))" title="Current law"></i></div>`; };
@@ -481,10 +482,10 @@
         <div class="shead"><label class="sname"><input type="checkbox" ${s.on ? "checked" : ""} data-on="${f.key}"><i class="sw" style="background:${col(f.key)}"></i><span>${esc(short(f.label))}</span></label>${lawTag(f)}${rb("s", f.key, short(f.label))}${ib(f.key, short(f.label))}</div>
         ${rng(-100, 100, `step="1" value="${s.pct}" data-pct="${f.key}" aria-label="${esc(short(f.label))}: percent change" ${s.on ? "" : "disabled"}`)}
         <span class="sval" id="sv-${f.key}"></span>${ipanel(f.key, spendInfo(f))}</div>`; }).join("");
-      $("#sRev").innerHTML = RV.map(r => `<div class="srow" data-r="${r.key}"><div class="shead"><label class="sname"><i class="sw" style="background:${col(r.key)}"></i><span>${esc(short(r.label))}</span></label>${rb("r", r.key, short(r.label))}${ib("r-" + r.key, short(r.label))}</div>
+      $("#sRev").innerHTML = RV.map(r => `<div class="srow" data-r="${r.key}"><div class="shead"><label class="sname"><i class="sw" style="background:${col(r.key)}"></i><span>${esc(short(r.label))}</span></label>${lawTagTax}${rb("r", r.key, short(r.label))}${ib("r-" + r.key, short(r.label))}</div>
         ${rng(-100, r.key === "customs" ? 200 : 100, `step="1" value="${S.rev[r.key]}" data-rev="${r.key}" aria-label="${esc(short(r.label))}: percent change"`)}
         <span class="sval" id="rv-${r.key}"></span>${ipanel("r-" + r.key, revInfo(r))}</div>`).join("");
-      $("#sRich").innerHTML = TO.map(o => `<div class="srow rich" data-o="${o.key}"><div class="shead"><label class="sname" for="ro-${o.key}"><span>${esc(o.label)}</span></label>${rb("o", o.key, o.label)}${ib("o-" + o.key, o.label)}</div>
+      $("#sRich").innerHTML = TO.map(o => `<div class="srow rich" data-o="${o.key}"><div class="shead"><label class="sname" for="ro-${o.key}"><span>${esc(o.label)}</span></label>${lawTagTax}${rb("o", o.key, o.label)}${ib("o-" + o.key, o.label)}</div>
         ${rng(o.min, o.max, `id="ro-${o.key}" step="1" value="${S.rich[o.key] || 0}" data-rich="${o.key}" aria-label="${esc(o.label)}: change in percentage points"`)}
         <span class="sval" id="ov-${o.key}"></span><p class="cap">${esc(o.about)} <a href="${esc(o.url)}" rel="noopener">CBO estimate</a>: ${fmtB(o.ten_year / o.scored)} over ten years for each point.</p>${ipanel("o-" + o.key, `<p><b>Who pays:</b> ${esc(o.who)}.</p><p><b>What a change does:</b> ${esc(o.up || "")}</p>`)}</div>`).join("");
       if (TO.some(o => S.rich[o.key])) $("#sRichBox").open = true;
