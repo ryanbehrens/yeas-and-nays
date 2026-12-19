@@ -62,7 +62,7 @@
     sel.innerHTML = ys.map(y => `<option value="${y}"${y === val ? " selected" : ""}>${y}${projected(y) ? " (proj.)" : ""}</option>`).join(""); };
   const segSet = (id, attr, v) => document.querySelectorAll(`#${id} button`).forEach(b => b.setAttribute("aria-pressed", String(b.dataset[attr] === v)));
   const segOn = (id, attr, fn) => $("#" + id).addEventListener("click", e => { const b = e.target.closest(`[data-${attr}]`); if (b){ segSet(id, attr, b.dataset[attr]); fn(b.dataset[attr]); } });
-  const tiles = rows => rows.map(([l, v, s]) => `<div class="tile"><span class="lab">${l}</span><span class="val">${v}</span><span class="sub">${s}</span></div>`).join("");
+  const tiles = rows => rows.map(([l, v, s, btn, g]) => `<div class="tile${g ? " " + g.cls : ""}"><span class="lab">${l}${btn || ""}</span><span class="val">${v}</span><span class="sub">${s}</span>${g ? `<span class="gline">${g.html}</span>` : ""}</div>`).join("");
 
   /* ---------- shared chart pieces ---------- */
   function frame(el, opt){
@@ -419,7 +419,7 @@
     if (!S) S = blank();
     const save = () => { try { localStorage.setItem(KEY, JSON.stringify({plan: S, preset})); } catch (e) {} };
 
-    function run(plan){
+    function run(plan, extra){
       const g0 = P.gdp[pi(Y0)];
       let gap = 0; const r = {years: [Y0], debt: [P.debt[pi(Y0)]], ratio: [P.debt[pi(Y0)] / g0 * 100], def: [baseDef(Y0)], interest: [base("interest", Y0)],
         cuts: [], more: [], taxUp: [], taxDown: [], saved: [], taxcut: [], pool: [], custom: []};
@@ -432,7 +432,7 @@
         RK.forEach(k => { const d = baseR(k, y) * plan.rev[k] / 100; d > 0 ? taxUp += d : taxDown -= d; });
         TO.forEach(o => { const d = richAmt(o, plan.rich[o.key] || 0, y); d > 0 ? taxUp += d : taxDown -= d; });
         if (plan.lottery) taxUp += lotteryAmt(y) * (plan.lotSize || 100) / 100;
-        const net = cuts - more + taxUp - taxDown, taxcut = Math.max(0, net) * plan.tax / 100, saved = net - taxcut;
+        const net = cuts - more + taxUp - taxDown, taxcut = Math.max(0, net) * plan.tax / 100, saved = net - taxcut + (extra || 0) * P.gdp[pi(y)] / P.gdp[pi(SY[0])];
         const xi = Math.max(-base("interest", y), P.rate[pi(y)] / 100 * gap);
         gap += -saved + xi;
         const debt = P.debt[pi(y)] + gap;
@@ -541,8 +541,22 @@
       else if (kind === "r") S.rev[key] = 0; else if (kind === "o") S.rich[key] = 0; else return;
       range.value = 0; markEdited(); update(); });
     $("#sandbox").addEventListener("click", e => { const b = e.target.closest(".sinfo"); if (!b) return; e.preventDefault();
-      const p = document.getElementById("si-" + b.dataset.info), open = p.hidden; p.hidden = !open; b.setAttribute("aria-expanded", String(open)); });
+      const p = document.getElementById("si-" + b.dataset.info), open = p.hidden; p.hidden = !open; b.setAttribute("aria-expanded", String(open));
+      if (open && b.closest(".tile") && p.scrollIntoView) p.scrollIntoView({block: "nearest", behavior: "smooth"}); });
     $("#sTax").addEventListener("input", e => { S.tax = +e.target.value; markEdited(); update(); });
+    $("#sGoalOn").addEventListener("change", e => { GOAL.on = e.target.checked;
+      // A first goal to start from: debt no bigger a share of the economy than it is today.
+      if (GOAL.on && !Object.keys(GM).some(k => GOAL[k] != null && GOAL[k] !== "")) GOAL.ratio = Math.round(BASE.ratio[0]);
+      gsave(); goalUI(); update(); });
+    $("#sGoals").addEventListener("input", e => { const i = e.target.closest("[data-goal]"); if (!i) return;
+      GOAL[i.dataset.goal] = i.value === "" || !isFinite(+i.value) ? null : +i.value; gsave(); update(); });
+    $("#sGoals").addEventListener("click", e => { const b = e.target.closest("[data-gq]"); if (!b) return;
+      const q = b.dataset.gq;
+      if (q === "clear") Object.keys(GM).forEach(k => GOAL[k] = null);
+      else if (q === "stop") GOAL.ratio = Math.round(BASE.ratio[0]);
+      else if (q === "half") GOAL.def = Math.round(GM.def.v(BASE) / 2 * 10) / 10;
+      else if (q === "bal") GOAL.def = 0;
+      gsave(); goalUI(); update(); });
     $("#sReset").addEventListener("click", () => { S = blank(); preset = "base"; segSet("sPreset", "p", "base"); $("#sParty").hidden = true; buildControls(); update(); });
     segOn("sPreset", "p", p => { preset = p; S = p === "base" ? blank() : fromParty(p); buildControls(); party(); update(); });
     $("#sCompare").addEventListener("change", () => update());
@@ -608,6 +622,7 @@
           ${line("Tax increases", CUR.taxUp[0], T("taxUp"), 1)}${line("Tax cuts", CUR.taxDown[0], T("taxDown"), -1)}
           <a class="cqlink" href="#sConseq">See what your plan would do ↓</a></div></div>`;
       const r0 = CUR.ratio[0], rN = CUR.ratio[n], bN = BASE.ratio[n], tenDef = sum(CUR.def.slice(1)), baseTen = sum(BASE.def.slice(1));
+      const G = goalCheck(n);
       const bal = CUR.years.find((y, i) => i > 0 && CUR.def[i] >= 0);
       // A party preset gets a plain description, not a grade: its sizes are this site's illustration, not the party's own budget.
       const verdict = preset === "R" || preset === "D" ? ["mid", `With these illustrative sizes, debt reaches ${rN.toFixed(0)}% of GDP in ${yN}, compared with ${bN.toFixed(0)}% under current law and ${r0.toFixed(0)}% today. Change any lever to make it your own plan.`]
@@ -616,12 +631,87 @@
         : rN > bN + .05 ? ["bad", `Worse than current law: debt reaches ${rN.toFixed(0)}% of GDP in ${yN}, versus ${bN.toFixed(0)}% under current law.`]
         : ["mid", `This is current law: debt grows from ${r0.toFixed(0)}% of GDP today to ${bN.toFixed(0)}% in ${yN}. Try to bend that line down.`];
       $("#sScore").innerHTML = ledger + `<p class="verdict v-${verdict[0]}">${verdict[1]}${bal ? ` First balanced budget: FY${bal}.` : ""}</p><div class="tiles">` + tiles([
-        [`Debt in ${yN}`, fmtB(CUR.debt[n]), diff(CUR.debt[n] - BASE.debt[n], true)],
-        [`Debt-to-GDP in ${yN}`, rN.toFixed(0) + "%", `Today ${r0.toFixed(0)}% · current law ${bN.toFixed(0)}%`],
-        [`Deficits, FY${y1}–${yN}`, fmtB(-tenDef), diff(baseTen - tenDef, true)],
-        [`Interest in ${yN}`, fmtB(CUR.interest[n]), diff(CUR.interest[n] - BASE.interest[n], true)],
+        [`Debt in ${yN}`, fmtB(CUR.debt[n]), diff(CUR.debt[n] - BASE.debt[n], true), "", G.debt],
+        [`Debt-to-GDP in ${yN}`, rN.toFixed(0) + "%", `Today ${r0.toFixed(0)}% · current law ${bN.toFixed(0)}%`, tib("ratio", "debt-to-GDP"), G.ratio],
+        [`Deficits, FY${y1}–${yN}`, fmtB(-tenDef), diff(baseTen - tenDef, true), "", G.def],
+        [`Interest in ${yN}`, fmtB(CUR.interest[n]), diff(CUR.interest[n] - BASE.interest[n], true), tib("int", "interest on the debt"), G.int],
       ]) + `</div>`;
+      // The notes behind those two "i" buttons sit outside the score (so they aren't re-read aloud on every move) and follow your plan.
+      $("#si-ratio").innerHTML = ratioInfo(n); $("#si-ratio2").innerHTML = ratioInfo(n); $("#si-int").innerHTML = intInfo(n);
       charts(); conseq();
+    }
+    /* Budget goals: the most you'd accept for each box. Each box says whether its goal is met and, if not, how much more you'd
+       need to save each year (from FY2027, growing with the economy, all paying down debt) on top of your plan. */
+    const GKEY = "yn-budget-goals-v1";
+    let GOAL = {on: false, debt: null, ratio: null, def: null, int: null};
+    try { Object.assign(GOAL, JSON.parse(localStorage.getItem(GKEY) || "{}")); } catch (e) {}
+    const gsave = () => { try { localStorage.setItem(GKEY, JSON.stringify(GOAL)); } catch (e) {} };
+    // Each goal's value from a run, in the units typed (trillions, percent), and how to say it.
+    const GM = {
+      debt: {v: r => r.debt[r.debt.length - 1] / 1000, say: g => `$${g} trillion`, name: "debt"},
+      ratio: {v: r => r.ratio[r.ratio.length - 1], say: g => `${g}% of GDP`, name: "debt-to-GDP"},
+      def: {v: r => -sum(r.def.slice(1)) / 1000, say: g => g < 0 ? `a $${-g} trillion surplus` : g === 0 ? "no deficits overall" : `$${g} trillion`, name: "ten-year deficits"},
+      int: {v: r => r.interest[r.interest.length - 1] / 1000, say: g => `$${g} trillion`, name: "interest"},
+    };
+    const gset = k => GOAL.on && GOAL[k] != null && GOAL[k] !== "" && isFinite(GOAL[k]);
+    // Extra yearly savings that just meets goal k: + more savings needed, − room to spare. Lower is better for every goal.
+    function gneed(k){
+      const f = x => GM[k].v(run(S, x)) - GOAL[k];
+      let lo = -8000, hi = 8000; if (f(hi) > 0) return Infinity; if (f(lo) <= 0) return -Infinity;
+      for (let i = 0; i < 40; i++){ const m = (lo + hi) / 2; f(m) > 0 ? lo = m : hi = m; }
+      return hi;
+    }
+    let GSTAT = {};
+    function goalCheck(n){
+      GSTAT = {}; const out = {}, spend = sum(FK.map(k => base(k, SY[0])));
+      Object.keys(GM).forEach(k => { if (!gset(k)) return;
+        const met = GM[k].v(CUR) <= +GOAL[k] + 1e-9, need = gneed(k), pctS = Math.abs(need) / spend * 100;
+        GSTAT[k] = {met, need};
+        const amt = isFinite(need) ? `${fmtB(Math.abs(need))} a year` : "";
+        out[k] = met ? {cls: "g-met", html: `✓ Goal met: ${GM[k].say(GOAL[k])}${amt && need < -0.5 ? `, with ${amt} to spare` : ""}`}
+          : {cls: "g-miss", html: `Goal ${GM[k].say(GOAL[k])}: ${need === Infinity ? "out of reach even with huge savings" : `save about ${fmtB(Math.abs(need))} more a year (${pctS < 1 ? "under 1" : pctS.toFixed(0)}% of spending)`}`};
+      });
+      // The sliders and the bar at the bottom of the screen follow along while you scroll.
+      const ks = Object.keys(GSTAT), nmet = ks.filter(k => GSTAT[k].met).length, sb = $("#sandbox");
+      sb.classList.toggle("goal-met", ks.length > 0 && nmet === ks.length); sb.classList.toggle("goal-miss", nmet < ks.length);
+      const bar = $("#sGoalBar"); bar.hidden = !ks.length;
+      if (ks.length){
+        const miss = ks.filter(k => !GSTAT[k].met).sort((a, b) => GSTAT[b].need - GSTAT[a].need), top = miss[0];
+        bar.className = "sgoalbar " + (miss.length ? "g-miss" : "g-met");
+        bar.innerHTML = `<b>${miss.length ? `${nmet} of ${ks.length} goals met` : ks.length === 1 ? "✓ Goal met" : `✓ All ${ks.length} goals met`}</b>`
+          + `<span>${miss.length ? (GSTAT[top].need === Infinity ? `Your ${GM[top].name} goal is out of reach` : `Save about ${fmtB(GSTAT[top].need)} more a year to meet ${miss.length > 1 ? "them all" : "your " + GM[top].name + " goal"}`) : "Keep sliding to see how much room you have."}</span>`
+          + `<span class="gdots">${ks.map(k => `<i class="${GSTAT[k].met ? "on" : ""}" title="${GM[k].name}"></i>`).join("")}</span>`;
+      }
+      return out;
+    }
+    function goalUI(){
+      $("#sGoalOn").checked = GOAL.on; $("#sGoals").hidden = !GOAL.on; $("#sandbox").classList.toggle("goals-on", GOAL.on);
+      document.querySelectorAll("[data-goal]").forEach(i => { const k = i.dataset.goal; i.value = GOAL[k] == null ? "" : GOAL[k];
+        i.placeholder = "law " + (k === "ratio" ? GM[k].v(BASE).toFixed(0) : GM[k].v(BASE).toFixed(1)); });
+    }
+    // An "i" button on a result tile; it keeps its open state when the tiles are redrawn.
+    const tib = (id, name) => { const open = !$("#si-" + id).hidden;
+      return `<button type="button" class="sinfo" data-info="${id}" aria-expanded="${open}" aria-controls="si-${id}" aria-label="What ${name} means">i</button>`; };
+    const src = (href, txt) => `<a href="${href}" rel="noopener">${txt}</a>`;
+    function intInfo(n){
+      const yN = CUR.years[n], i0 = base("interest", Y0), iN = BASE.interest[n], d0 = base("defense", Y0), dN = base("defense", yN);
+      const dPI = P.debt[pi(Y0)], r0 = P.rate[pi(Y0)], rN = P.rate[pi(yN)], dI = CUR.interest[n] - iN;
+      return `<p><b>What it is:</b> what the government pays the people, funds and countries that hold its debt. Under current law that's ${fmtB(i0)} in FY${Y0} and ${fmtB(iN)} in FY${yN}, more than the military gets (${fmtB(d0)} and ${fmtB(dN)}).</p>`
+        + `<p><b>Why it keeps rising:</b> two things push it up at once. The debt grows, because every year's deficit is borrowed and the new debt costs interest from then on, including money borrowed just to pay interest. And the rate goes up as old debt is replaced: about a third of Treasury's debt comes due within a year, and on average it comes due in about six years, so debt borrowed when rates were very low in 2020 and 2021 keeps being refinanced at today's higher rates. The average rate was 3.4% at the end of fiscal 2025, up from about 2% in 2014, and CBO expects ${rN.toFixed(1)}% by ${yN}.</p>`
+        + `<p><b>How fast:</b> under CBO's projections interest roughly doubles in ten years, growing faster than the economy and faster than any other big part of the budget. Rates are the big risk: if they run 1.5 points above CBO's forecast, interest costs about $4.9 trillion more over ten years.</p>`
+        + `<p><b>Why balancing the budget doesn't bring it down quickly:</b> a balanced budget stops new borrowing, but the ${fmtB(dPI, 1)} already owed at the end of FY${Y0} stays, and so does the interest on it. That debt also keeps rolling over into higher rates, so the bill can keep climbing for a few years with no new borrowing at all. Interest only falls when debt is actually paid off with surpluses, or when rates come down, and paying it off is slow: at about ${r0.toFixed(1)}%, every $100 billion repaid saves about $${(r0).toFixed(1)} billion a year. Interest is also part of the budget itself, so balancing means the rest of the budget has to run a surplus big enough to cover the whole interest bill.</p>`
+        + `<p><b>Your plan:</b> ${fmtB(CUR.interest[n])} in FY${yN}${Math.abs(dI) < 0.5 ? ", the same as current law" : `, ${fmtB(Math.abs(dI))} ${dI < 0 ? "less" : "more"} than current law`}.</p>`
+        + `<p class="m">Sources: CBO's February 2026 baseline and ${src("https://www.cbo.gov/publication/62809", "higher interest rate scenarios")} (October 2026); ${src("https://www.gao.gov/assets/gao-26-107529.pdf", "GAO-26-107529")} (March 2026) for the average rate and how soon debt comes due.</p>`;
+    }
+    function ratioInfo(n){
+      const yN = CUR.years[n], r0 = CUR.ratio[0], bN = BASE.ratio[n], rN = CUR.ratio[n];
+      const rec = BASE.years.find((y, i) => i > 0 && BASE.ratio[i] > 106);
+      return `<p><b>What it measures:</b> the debt the public holds, divided by everything the economy produces in a year (GDP). It's ${r0.toFixed(0)}% now and ${bN.toFixed(0)}% in ${yN} under current law. The record is 106%, set in 1946 after World War II${rec ? `; current law passes it in FY${rec}` : ""}.</p>`
+        + `<p><b>Is 200% the danger line?</b> There's no set level where a country defaults. One study, by the Penn Wharton Budget Model in 2023, estimated that investors might stop lending to the U.S. somewhere around 175% to 200% of GDP, even if they expected Congress to fix things eventually. CBO doesn't name any tipping point. Japan's debt is over 200% of GDP and it hasn't defaulted: it borrows in its own currency, its loans are long, and its households save a lot.</p>`
+        + `<p><b>What high debt actually risks:</b> the U.S. borrows in dollars, so it doesn't run out of money the way a country borrowing in someone else's currency can. The risks build more slowly: interest takes a bigger share of the budget, investors can demand higher rates (which raises interest again), there's less room to borrow in a recession or war, and there's pressure to let inflation shrink the debt. The nearest risk of the U.S. actually missing a payment is the ${`<a href="budget.html#limit">debt limit</a>`}, a deadline Congress sets, not the ratio.</p>`
+        + `<p><b>What economists watch:</b> whether the ratio keeps rising. If the debt grows more slowly than the economy, the ratio falls even with some borrowing.</p>`
+        + `<p><b>Your plan:</b> ${rN.toFixed(0)}% in ${yN}.</p>`
+        + `<p class="m">Sources: CBO's February 2026 baseline and its ${src("https://www.cbo.gov/publication/59233", "long-term outlook under other scenarios")}; ${src("https://budgetmodel.wharton.upenn.edu/p/2023-10-06-when-does-federal-debt-reach-unsustainable-levels/", "Penn Wharton Budget Model")} (2023); ${src("https://www.imf.org/en/publications/fandd/issues/2026/09/japans-debt-beyond-the-headlines-anand", "IMF on Japan's debt")} (2026).</p>`;
     }
     function diff(d, lowerBetter){
       if (Math.abs(d) < 0.5) return "Same as current law";
@@ -712,10 +802,17 @@
 
     segSet("sPreset", "p", preset === "edited" ? "__" : preset);
     buildControls(); party();
+    goalUI();
     redraws.push(update);
   }
 
   /* ---------- start ---------- */
   redraws.forEach(f => f());
   let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(() => redraws.forEach(f => f()), 150); });
+  // Redraw a chart whenever its box changes width, not only when the window does: unfolding a phone, a layout switch or a panel opening.
+  if ("ResizeObserver" in window){ const seen = new WeakMap();
+    const ro = new ResizeObserver(es => { let moved = false;
+      es.forEach(en => { const w = Math.round(en.contentRect.width), was = seen.get(en.target); seen.set(en.target, w); if (was !== undefined && Math.abs(was - w) > 1) moved = true; });
+      if (moved){ clearTimeout(rt); rt = setTimeout(() => redraws.forEach(f => f()), 150); } });
+    document.querySelectorAll(".chart").forEach(el => ro.observe(el)); }
 })();

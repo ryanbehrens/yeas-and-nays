@@ -219,7 +219,7 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
       <li><b>Add your own items.</b> Name a program and what it costs per year, like border security or child care.</li>
       <li><b>Set taxes and tariffs.</b> Bring in more or less from each source, or try a national lottery and choose how big. Open <i>Taxes on the highest earners</i> to raise or lower top tax rates, add a surtax on high incomes, or change the rates on investment income and corporate profits.</li>
       <li><b>Decide where your savings go.</b> Every dollar you save pays down the debt automatically. In <i>Your savings</i> you can send part of it back as a tax cut for everyone instead.</li>
-      <li><b>Watch the result.</b> The boxes at the top show, in dollars, how much your changes save or put you in the red, this year and over ten years. The goal: by 2036, debt is a smaller share of the economy than it is today.</li>
+      <li><b>Watch the result.</b> The boxes at the top show, in dollars, how much your changes save or put you in the red, this year and over ten years. The usual test: by 2036, debt is a smaller share of the economy than it is today. Turn on <i>Set budget goals</i> to pick your own targets: each box turns green once you hit its goal and says how much more you'd need to save if you haven't. Tap the <i>i</i> on <i>Debt-to-GDP</i> or <i>Interest</i> to see why they move the way they do.</li>
       <li><b>See what it would do.</b> <i>What your plan would do</i> lists who would pay more, what would get less and what happens to the debt. Download it as a summary or a spreadsheet. Tap the <i>i</i> on any slider to see what that program pays for and what cutting it would mean.</li>
     </ol>
     </details>
@@ -238,7 +238,19 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
       {chart_pick("sChart", [("lines", "Lines"), ("bars", "Bars")])}
     </div>
     <div class="card bparty" id="sParty" hidden></div>
+    <label class="bcheck goaltoggle"><input type="checkbox" id="sGoalOn"> Set budget goals</label>
     <div class="bscore" id="sScore" aria-live="polite"></div>
+    <div class="sgoals" id="sGoals" hidden>
+      <p class="cap">Type a goal under any box: the most you'd accept in 2036 (or over ten years, for deficits). Leave one blank to skip it. The gray number in each box is where current law ends up. Each box turns green once you meet its goal and shows how much more you'd need to save if you haven't; the sliders turn green when every goal is met.</p>
+      <div class="tiles sgoalrow">
+        <label class="sgoal"><span>Debt goal</span><span class="gin"><b>$</b><input type="number" inputmode="decimal" step="0.5" data-goal="debt" aria-label="Goal for debt in 2036, trillions of dollars"><i>trillion</i></span></label>
+        <label class="sgoal"><span>Debt-to-GDP goal</span><span class="gin"><input type="number" inputmode="decimal" step="1" data-goal="ratio" aria-label="Goal for debt-to-GDP in 2036, percent"><i>% of GDP</i></span></label>
+        <label class="sgoal"><span>Ten-year deficits goal</span><span class="gin"><b>$</b><input type="number" inputmode="decimal" step="0.5" data-goal="def" aria-label="Goal for total deficits over ten years, trillions of dollars; negative means a surplus"><i>trillion</i></span></label>
+        <label class="sgoal"><span>Interest goal</span><span class="gin"><b>$</b><input type="number" inputmode="decimal" step="0.1" data-goal="int" aria-label="Goal for interest in 2036, trillions of dollars"><i>trillion</i></span></label>
+      </div>
+      <div class="gquick"><span class="m">Quick goals:</span><button type="button" class="pbtn sm" data-gq="stop">Stop debt growing faster than the economy</button><button type="button" class="pbtn sm" data-gq="half">Halve ten-year deficits</button><button type="button" class="pbtn sm" data-gq="bal">No deficits over ten years</button><button type="button" class="pbtn sm" data-gq="clear">Clear goals</button></div>
+    </div>
+    <div class="tinfo"><div class="sinfotxt" id="si-ratio" hidden></div><div class="sinfotxt" id="si-int" hidden></div></div>
     <div class="sgrid">
       <div class="sside">
         <div class="card">
@@ -272,23 +284,24 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
       </div>
       <div class="sside">
         <div class="card"><h3>Debt held by the public</h3><p class="cap">Trillions of dollars at the end of each fiscal year.</p><div class="chart" id="sDebt"></div><div class="legend" id="sLeg1"></div></div>
-        <div class="card"><h3>Debt as a share of the economy</h3><p class="cap">Debt held by the public ÷ GDP. The usual yardstick for whether debt is "under control" is whether this stops rising.</p><div class="chart" id="sRatio"></div><div class="legend" id="sLeg2"></div></div>
+        <div class="card"><div class="shead"><h3>Debt as a share of the economy</h3><button type="button" class="sinfo" data-info="ratio2" aria-expanded="false" aria-controls="si-ratio2" aria-label="What debt-to-GDP means">i</button></div><p class="cap">Debt held by the public ÷ GDP. The usual yardstick for whether debt is "under control" is whether this stops rising.</p><div class="sinfotxt" id="si-ratio2" hidden></div><div class="chart" id="sRatio"></div><div class="legend" id="sLeg2"></div></div>
         <div class="card"><h3>Yearly deficit or surplus</h3><p class="cap">Billions of dollars. Below zero is a deficit.</p><div class="chart" id="sDef"></div><div class="legend" id="sLeg3"></div></div>
       </div>
     </div>
+    <div class="sgoalbar" id="sGoalBar" hidden aria-live="polite"></div>
     <div class="card sconseq" id="sConseq">
       <h3>What your plan would do</h3>
       <p class="cap">Every change from current law, biggest first, with what it means for the people who pay or the programs that get the money. Hypothetical: it assumes nobody changes what they do in response.</p>
       <div id="sCqBody"></div>
       <div class="cqdl"><button type="button" class="pbtn" id="sDlTxt">Download summary</button><button type="button" class="pbtn" id="sDlCsv">Download spreadsheet</button></div>
     </div>
-    <p class="note">This is a simple calculator, not a forecast. It doesn't model how the economy reacts: big tax or spending changes would change growth, interest rates and how much each tax brings in. Interest is the one thing it does adjust: more debt means more interest at CBO's projected rates, and less debt means less. Your plan is saved in this browser.</p>
+    <p class="note">This is a simple calculator, not a forecast. It doesn't model how the economy reacts: big tax or spending changes would change growth, interest rates and how much each tax brings in. Interest is the one thing it does adjust: more debt means more interest at CBO's projected rates, and less debt means less. Your plan and goals are saved in this browser.</p>
   </section>
 
   <section id="method" class="block">
     <div class="method"><b>How this works.</b>
       <p><b>Current law</b>: Congressional Budget Office, <i>The Budget and Economic Outlook: 2026 to 2036</i> (February 2026), starting from Treasury's actual spending, revenue and debt for fiscal 2026. See <a href="budget.html#method">The Budget</a> for how each category's path is built.</p>
-      <p><b>The math</b>: your percent changes apply to each year's current-law amount from fiscal 2027 on. Your savings each year are what your cuts, unchecked programs, tax increases and lottery bring in, minus what your new spending and tax cuts cost. Savings pay down debt unless you send a share back as a tax cut for everyone; a shortfall is borrowed. The tax rate levers use the Joint Committee on Taxation's estimates in CBO's <i>Options for Reducing the Deficit: 2027 to 2036</i> (December 2026), scaled per percentage point and spread over the years in line with that tax's current-law path. Extra interest each year is CBO's average interest rate times the extra debt at the end of the year before. A national lottery at 100% is assumed to keep what all state lotteries kept together in 2024 (U.S. Census Bureau), growing with the economy, and the size slider scales that; in practice it would compete with them. <i>What your plan would do</i> repeats each change in plain words; the notes behind each <i>i</i> button are this site's general descriptions of what each category pays for. <i>Set by law</i> follows CBO's baseline: a category is marked by law when CBO projects it with mandatory spending (Social Security, Medicare, Medicaid and other programs that pay out automatically under existing law) and yearly when CBO projects it with discretionary spending, set in annual appropriations. Several categories mix both; the mark shows where most of the money sits.</p>
+      <p><b>The math</b>: your percent changes apply to each year's current-law amount from fiscal 2027 on. Your savings each year are what your cuts, unchecked programs, tax increases and lottery bring in, minus what your new spending and tax cuts cost. Savings pay down debt unless you send a share back as a tax cut for everyone; a shortfall is borrowed. The tax rate levers use the Joint Committee on Taxation's estimates in CBO's <i>Options for Reducing the Deficit: 2027 to 2036</i> (December 2026), scaled per percentage point and spread over the years in line with that tax's current-law path. Extra interest each year is CBO's average interest rate times the extra debt at the end of the year before. A national lottery at 100% is assumed to keep what all state lotteries kept together in 2024 (U.S. Census Bureau), growing with the economy, and the size slider scales that; in practice it would compete with them. <i>What your plan would do</i> repeats each change in plain words; the notes behind each <i>i</i> button are this site's general descriptions of what each category pays for. <i>Goals</i>: the amount each box says you'd still need is extra savings each year from fiscal 2027, growing with the economy and all paying down debt, on top of your plan; it's found by trying amounts until the goal is just met. <i>Set by law</i> follows CBO's baseline: a category is marked by law when CBO projects it with mandatory spending (Social Security, Medicare, Medicaid and other programs that pay out automatically under existing law) and yearly when CBO projects it with discretionary spending, set in annual appropriations. Several categories mix both; the mark shows where most of the money sits.</p>
       <p><b>Party plans</b>: positions from the 2024 Republican and Democratic platforms (The American Presidency Project, UC Santa Barbara). The percentage sizes are this site's illustration of each platform's direction, not either party's official budget, and neither party has published a full 10-year budget with these numbers.</p>
     </div>
   </section>
