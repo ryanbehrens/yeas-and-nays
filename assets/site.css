@@ -571,3 +571,10 @@ section.block > h2 .bexp{vertical-align:middle;margin-left:8px}
 .bwaffle svg{flex:0 1 280px}
 .bwaffle rect{transition:opacity .15s}
 .bwaffle .bdleg span{cursor:default}
+/* Goal sliders */
+.sgoal > label{cursor:pointer}
+.grange{position:relative;display:flex;align-items:center;margin-top:2px}
+.grange input[type=range]{width:100%;margin:0;accent-color:var(--accent)}
+.glaw{position:absolute;top:50%;height:18px;width:2px;margin-top:-9px;background:var(--muted);border-radius:1px;transform:translateX(-1px);pointer-events:none;opacity:.8}
+.sgoal.gunset .grange input[type=range]{opacity:.45}
+.sgoal.gunset .gin input{border-style:dashed}
