@@ -10,8 +10,15 @@ import seo
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 e = lambda s: html.escape(str(s), quote=True)
+# Each script and the stylesheet carry a short fingerprint of their contents (?v=...), so a phone that saved an older copy
+# (in its browser cache or the site's service worker) fetches the new one the moment a new page arrives, instead of running
+# new pages with old scripts. Rebuild the pages after editing budget.js, budget-data.js or site.css so the fingerprint moves.
+import hashlib
+ver = lambda rel: hashlib.md5(open(os.path.join(ROOT, rel), "rb").read()).hexdigest()[:10]
 SCRIPTS = ('<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>\n'
-           '<script src="assets/budget-data.js"></script>\n<script src="assets/budget.js"></script>\n</body>\n</html>\n')
+           f'<script src="assets/budget-data.js?v={ver("assets/budget-data.js")}"></script>\n'
+           f'<script src="assets/budget.js?v={ver("assets/budget.js")}"></script>\n</body>\n</html>\n')
+CSSV = lambda page: page.replace('href="assets/site.css"', f'href="assets/site.css?v={ver("assets/site.css")}"', 1)
 
 
 def explain(id_, paras):
@@ -197,7 +204,7 @@ t.append(f"""  <nav class="crumbs">The Budget</nav>
 """)
 t.append(FOOT)
 t.append(SCRIPTS)
-open(os.path.join(ROOT, "budget.html"), "w").write("".join(t))
+open(os.path.join(ROOT, "budget.html"), "w").write(CSSV("".join(t)))
 print("built budget.html")
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -314,5 +321,5 @@ t.append(f"""  <nav class="crumbs"><a href="budget.html">The Budget</a> › Your
 """)
 t.append(FOOT)
 t.append(SCRIPTS)
-open(os.path.join(ROOT, "your-budget.html"), "w").write("".join(t))
+open(os.path.join(ROOT, "your-budget.html"), "w").write(CSSV("".join(t)))
 print("built your-budget.html")
