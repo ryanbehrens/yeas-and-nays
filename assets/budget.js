@@ -575,8 +575,13 @@
       // A first goal to start from: debt no bigger a share of the economy than it is today.
       if (GOAL.on && !Object.keys(GM).some(k => GOAL[k] != null && GOAL[k] !== "")) GOAL.ratio = Math.round(BASE.ratio[0]);
       gsave(); goalUI(); update(); });
-    $("#sGoals").addEventListener("input", e => { const i = e.target.closest("[data-goal]"); if (!i) return;
-      GOAL[i.dataset.goal] = i.value === "" || !isFinite(+i.value) ? null : +i.value; gsave(); update(); });
+    $("#sGoals").addEventListener("input", e => {
+      const i = e.target.closest("[data-goal]"), r = e.target.closest("[data-goalr]");
+      if (i){ const k = i.dataset.goal; GOAL[k] = i.value === "" || !isFinite(+i.value) ? null : +i.value;
+        const rr = $(`[data-goalr="${k}"]`); if (GOAL[k] != null) rr.value = GOAL[k]; rr.closest(".sgoal").classList.toggle("gunset", GOAL[k] == null); }
+      else if (r){ const k = r.dataset.goalr; GOAL[k] = +r.value; $(`[data-goal="${k}"]`).value = r.value; r.closest(".sgoal").classList.remove("gunset"); }
+      else return;
+      gsave(); update(); });
     $("#sGoals").addEventListener("click", e => { const b = e.target.closest("[data-gq]"); if (!b) return;
       const q = b.dataset.gq;
       if (q === "clear") Object.keys(GM).forEach(k => GOAL[k] = null);
@@ -715,6 +720,11 @@
       $("#sGoalOn").checked = GOAL.on; $("#sGoals").hidden = !GOAL.on; $("#sandbox").classList.toggle("goals-on", GOAL.on);
       document.querySelectorAll("[data-goal]").forEach(i => { const k = i.dataset.goal; i.value = GOAL[k] == null ? "" : GOAL[k];
         i.placeholder = "law " + (k === "ratio" ? GM[k].v(BASE).toFixed(0) : GM[k].v(BASE).toFixed(1)); });
+      // Each goal's slider sits at the goal, or at current law while no goal is set; its small line marks current law.
+      document.querySelectorAll("[data-goalr]").forEach(r => { const k = r.dataset.goalr, law = GM[k].v(BASE), mn = +r.min, mx = +r.max, set = GOAL[k] != null && GOAL[k] !== "";
+        r.value = set ? GOAL[k] : law; r.closest(".sgoal").classList.toggle("gunset", !set);
+        const m = r.parentNode.querySelector(".glaw"), p = Math.min(1, Math.max(0, (law - mn) / (mx - mn)));
+        m.style.left = `calc(8px + ${p.toFixed(4)} * (100% - 16px))`; });
     }
     // An "i" button on a result tile; it keeps its open state when the tiles are redrawn.
     const tib = (id, name) => { const open = !$("#si-" + id).hidden;
