@@ -2,7 +2,7 @@
 
 *How America got here, one vote at a time.*
 
-> **Work in progress:** The Budget (`budget.html`) and Your Budget (`your-budget.html`) are live, from pull requests #6 to #10. The next round is on the `budget-explain-responsive` branch: explainers on the interest and debt-to-GDP results, budget goals behind a toggle, and layouts that fit wide, square and narrow phone screens. Notes from the first build: [BUDGET_HANDOFF.md](BUDGET_HANDOFF.md).
+> **Work in progress:** The Budget (`budget.html`) and Your Budget (`your-budget.html`) are live, from pull requests #6 to #10. The next round is on the `budget-explain-responsive` branch: explainers on the interest and debt-to-GDP results, budget goals behind a toggle, an "Out of every $100" chart on The Budget, and layouts that fit wide, square and narrow phone screens. Notes from the first build: [BUDGET_HANDOFF.md](BUDGET_HANDOFF.md).
 
 **The Ledger**, the first section, is an interactive timeline of U.S. history from 1776 to today: national debt, deficits, interest,
 debt-to-GDP, the minimum wage, presidential elections by state, and the landmark laws and

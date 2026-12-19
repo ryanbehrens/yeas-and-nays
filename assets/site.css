@@ -567,3 +567,7 @@ section.block > h2 .bexp{vertical-align:middle;margin-left:8px}
 .gdots i{width:10px;height:10px;border-radius:50%;background:var(--loss)}
 .gdots i.on{background:var(--debt-3)}
 .sgoalbar[hidden]{display:none}
+.bshare{margin-top:14px}
+.bwaffle svg{flex:0 1 280px}
+.bwaffle rect{transition:opacity .15s}
+.bwaffle .bdleg span{cursor:default}

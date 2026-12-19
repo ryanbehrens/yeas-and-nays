@@ -105,6 +105,12 @@ t.append(f"""  <nav class="crumbs">The Budget</nav>
       <div class="chart" id="wBars"></div>
       <p class="note" id="wNote"></p>
     </div>
+    <div class="card bshare">
+      <h3>Out of every $100 the government spends</h3>
+      <p class="cap" id="sharCap">Each square is $1 of every $100 spent. Follows the years picked above.</p>
+      <div class="chart" id="wShare"></div>
+      <p class="note" id="wShareNote"></p>
+    </div>
   </section>
 
   <section id="trend" class="block">

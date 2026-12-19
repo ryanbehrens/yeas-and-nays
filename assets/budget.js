@@ -186,7 +186,7 @@
 
     function drawWhere(){
       const [a, b] = wRange(), u = W.unit, ys = ALL.filter(y => y >= a && y <= b && has(u, y)), el = $("#wBars");
-      if (!ys.length){ el.innerHTML = `<p class="note">2025 dollars and per person figures run through ${d3.max(Object.keys(LV.pop).map(Number))}. Pick an earlier year.</p>`; $("#wNote").textContent = ""; return; }
+      if (!ys.length){ el.innerHTML = `<p class="note">2025 dollars and per person figures run through ${d3.max(Object.keys(LV.pop).map(Number))}. Pick an earlier year.</p>`; $("#wNote").textContent = ""; drawShare(a, b); return; }
       const val = k => {
         if (u === "gdp") return sum(ys.map(y => out(k, y))) / sum(ys.map(gdp)) * 100;
         if (u === "share") return sum(ys.map(y => out(k, y))) / sum(ys.map(totOut)) * 100;
@@ -195,7 +195,7 @@
       const rows = F.filter(f => W.groups.has(f.group)).map(f => ({f, v: val(f.key), a: out(f.key, ys[0]), b: out(f.key, ys[ys.length - 1])})).sort((p, q) => q.v - p.v);
       const span = ys.length > 1 ? `, FY${ys[0]}–${ys[ys.length - 1]}` : ` in ${yrLabel(ys[0])}`;
       const txt = r => UNITS[u].fmt(r.v) + span;
-      if (!rows.length){ el.innerHTML = `<p class="note">Pick at least one group above.</p>`; $("#wNote").textContent = ""; return; }
+      if (!rows.length){ el.innerHTML = `<p class="note">Pick at least one group above.</p>`; $("#wNote").textContent = ""; drawShare(a, b); return; }
       if (W.chart === "tree" || W.chart === "donut"){
         const items = rows.map(r => ({key: r.f.key, label: r.f.label, v: r.v, txt: txt(r)}));
         if (W.chart === "tree") treemap(el, items);
@@ -224,6 +224,33 @@
         + ((u === "real" || u === "pp") && b > ys[ys.length - 1] ? ` 2025 dollars and per person stop at ${ys[ys.length - 1]}.` : "")
         + (W.groups.has("other") ? (W.chart === "bars" ? " Offsetting receipts (money agencies collect and subtract from spending, like royalties from drilling on federal land) count as negative spending."
           : " Offsetting receipts count as negative spending, so they can't be drawn as a slice and are left out of this picture.") : "");
+      drawShare(a, b);
+    }
+    /* Out of every $100: one square per percent of spending, biggest category first, for the years picked above (added up). */
+    function drawShare(a, b){
+      const el = $("#wShare"), ys = ALL.filter(y => y >= a && y <= b);
+      const rows = F.map(f => ({f, v: sum(ys.map(y => out(f.key, y)))})).filter(r => r.v > 0).sort((p, q) => q.v - p.v), tot = sum(rows.map(r => r.v));
+      // Hand out the 100 squares by largest remainder, so they add to exactly 100.
+      rows.forEach(r => { r.p = r.v / tot * 100; r.n = Math.floor(r.p); });
+      let left = 100 - sum(rows.map(r => r.n));
+      [...rows].sort((p, q) => (q.p - q.n) - (p.p - p.n)).forEach(r => { if (left > 0){ r.n++; left--; } });
+      const cells = rows.flatMap(r => Array(r.n).fill(r)), cs = 24, gap = 3, size = 10 * cs + 9 * gap;
+      const wrap = d3.select(el).html("").append("div").attr("class", "bdonut bwaffle");
+      const svg = wrap.append("svg").attr("viewBox", `0 0 ${size} ${size}`).style("max-width", "280px").attr("role", "img")
+        .attr("aria-label", "Out of every $100: " + rows.slice(0, 6).map(r => `${short(r.f.label)} ${r.p.toFixed(0)} dollars`).join(", "));
+      cells.forEach((r, i) => svg.append("rect").attr("x", (i % 10) * (cs + gap)).attr("y", Math.floor(i / 10) * (cs + gap)).attr("width", cs).attr("height", cs).attr("rx", 3)
+        .attr("fill", col(r.f.key)).attr("data-k", r.f.key)
+        .on("mousemove", ev => showTip(ev, `<b>${esc(r.f.label)}</b><br>$${r.p.toFixed(2)} of every $100<span class="tsub">${fmtB(r.v)}${ys.length > 1 ? ` over FY${ys[0]}–${ys[ys.length - 1]}` : ` in FY${ys[0]}`}</span>`)).on("mouseleave", hideTip));
+      const amt = p => "$" + (p < 1 ? p.toFixed(2) : p.toFixed(p < 10 ? 1 : 0));
+      wrap.append("div").attr("class", "bdleg").html(rows.map(r => `<span data-k="${r.f.key}"><i class="sw" style="background:${col(r.f.key)}"></i><b>${amt(r.p)}</b> ${esc(short(r.f.label))}</span>`).join(""));
+      // Point at a name to light up its squares.
+      wrap.selectAll(".bdleg span").on("mouseenter", function(){ const k = this.dataset.k; svg.selectAll("rect").attr("opacity", function(){ return this.dataset.k === k ? 1 : .25; }); })
+        .on("mouseleave", () => svg.selectAll("rect").attr("opacity", 1));
+      const top3 = rows.slice(0, 3).reduce((t, r) => t + r.p, 0), small = rows.filter(r => r.n === 0);
+      $("#sharCap").textContent = `Each square is $1 of every $100 spent${ys.length > 1 ? `, FY${ys[0]}–${ys[ys.length - 1]} added up` : ` in FY${ys[0]}`}. Follows the years picked above.`;
+      $("#wShareNote").textContent = `The three biggest, ${rows.slice(0, 3).map(r => short(r.f.label)).join(", ").replace(/, ([^,]*)$/, " and $1")}, take $${top3.toFixed(0)} of every $100.`
+        + (small.length ? ` ${small.map(r => short(r.f.label)).join(", ").replace(/, ([^,]*)$/, " and $1")} ${small.length > 1 ? "each get" : "gets"} under 50 cents, too little for a square.` : "")
+        + " Shares are of spending before offsetting receipts are subtracted." + (ys.some(projected) ? " Years after " + LAST + " are CBO projections." : "");
     }
     redraws.push(drawWhere);
   }
