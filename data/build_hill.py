@@ -6,7 +6,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from congress_meta import SPEAKERS, SENATE_LEADERS, PENDING_LEADERS
 from political import PRESIDENTS as ALL_PRES
 from build_presidents import head, FOOT, PORTRAIT_SLUG
-import seo
+import seo, congress_pages
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 RAW = os.path.join(os.path.dirname(__file__), "raw", "congress")
@@ -135,6 +135,7 @@ t.append(f"""  <nav class="crumbs">The Hill</nav>
     <h2>Every Congress</h2>
     <p class="lede">Each Congress lasts two years. Tap one for its seats, leaders, president and landmark laws.</p>
     <div class="list" id="eList"></div>
+    {congress_pages.link_list(congresses)}
   </section>
 
   <section id="method" class="block">
@@ -152,4 +153,5 @@ t.append(f"""  <nav class="crumbs">The Hill</nav>
 t.append(FOOT)
 t.append(f'<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>\n<script>window.HILL={json.dumps(PAGE, separators=(",", ":"))};</script>\n<script src="assets/hill.js"></script>\n</body>\n</html>\n')
 open(os.path.join(ROOT, "hill.html"), "w").write("".join(t))
-print(f"built hill.html: {len(SEATED)} seated Congresses{' + ' + ORD(ELECT['n']) + ' elect' if ELECT else ''}, {len(laws)} laws, polarization {'yes' if POL else 'pending'}")
+pages = congress_pages.build(ROOT, RAW, congresses, laws, D["stateNames"], head, FOOT, PORTRAIT_SLUG)
+print(f"built hill.html and {len(pages)} Congress pages: {len(SEATED)} seated Congresses{' + ' + ORD(ELECT['n']) + ' elect' if ELECT else ''}, {len(laws)} laws, polarization {'yes' if POL else 'pending'}")

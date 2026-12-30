@@ -16,6 +16,8 @@ Supreme Court rulings that moved the numbers.
 - `budget.html` — The Budget: federal spending by category and revenue by source (fiscal 2014 on, from Treasury), CBO's projection to 2036, every debt limit change since 1917 and why (grouped by decade), with Explain panels and a choice of chart types.
 - `your-budget.html` — Your Budget: a balance-the-budget sandbox with how-to steps, dollar totals for what your changes save or cost, tax rate levers for the highest earners (CBO estimates), an "i" note on each slider, a plain-words list of what your plan would do with a summary and spreadsheet download, and typical Republican and Democratic starting points, linked from a button at the top of The Budget. For both pages: data in `data/budget.py` (sources noted there and in `data/raw/budget/SOURCES.txt`); `python3 data/build_budget_data.py` writes `assets/budget-data.js`, then `python3 data/build_budget.py` writes both pages; charts in `assets/budget.js`.
 - `presidents.html` — every president; `presidents/<name>.html` — deep dives for all 45 presidents.
+- `congress/<n>.html` — a page for each of the 120 Congresses (seats, who ran each chamber, president, leaders, landmark laws, every member by state). Written by `data/build_hill.py` (code in `data/congress_pages.py`).
+- `justices/<name>.html` and `rulings/<case>.html` — a page for each of the 116 justices and 77 landmark rulings. Written by `data/build_bench.py` (code in `data/court_pages.py`).
 - `ask.html` — **Ask the Ledger** (experimental, **switched off for now**: see [Feature switches](#feature-switches)): ask a question in plain English and get an answer from the site's data, with sources. The answering code is in `ledger_qa/`, the endpoint is `api/ask.py` (needs `ANTHROPIC_API_KEY` in Vercel), and the test suite that measures it is in [`evals/`](evals/README.md). Linked from the menu and from the box at the top of the home page, which shows the answer in place (both use `assets/ask.js`). `LEDGER_MODEL` in Vercel picks the model.
 - `evals.html` — How Ask the Ledger is tested: the test set and published eval scores as charts, read from `evals/scorecards/index.json` (written by `python evals/publish.py`).
 
@@ -42,6 +44,9 @@ move them into `assets/presidents/`, then commit and push. Every president's car
   - `data/laws.py` landmark laws, court rulings and events
   - `data/raw/` downloaded source data (Treasury, OMB/FRED, MeasuringWorth, DOL, 270toWin, Vaghul & Zipperer)
   - `data/raw/rates/` 30-year mortgage (Freddie Mac) and 10-year Treasury (FRED GS10; Shiller long-term bond yield before 1953), see SOURCES.txt
+
+## Search engines
+Every page has its own title, description, canonical address, share preview (Open Graph and Twitter tags) and structured data, from `data/seo.py`. The Hill and The Bench draw their lists with JavaScript, so the facts behind them also have plain pages that search engines can read without running a script: one per Congress, justice and ruling, linked from the bottom of each list. `python3 data/build_sitemap.py` lists every page in `sitemap.xml` with the date its file last changed in git; run it last, after committing rebuilt pages. `american-ledger.html` (a copy of the home page for previews) is sent with `X-Robots-Tag: noindex` from `vercel.json`.
 
 ## Rebuilding
 ```
