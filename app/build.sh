@@ -12,7 +12,7 @@ import seo, features
 from presidents_data import PRESIDENTS
 pres = sorted(PRESIDENTS.items(), key=lambda kv: kv[1]["terms"][0][0])
 explore = ('<nav class="explore" aria-label="Explore the site"><div class="about-h">Explore</div>'
-           '<p><a href="presidents.html">Every president</a> · <a href="hill.html">The Hill: Congress</a> · <a href="lines.html">The Lines: gerrymandering</a> · <a href="bench.html">The Bench: the Supreme Court</a><span' + features.attrs("ask") + '> · <a href="ask.html">Ask the Ledger</a></span></p><p class="plist">'
+           '<p><a href="presidents.html">Every president</a> · <a href="hill.html">The Hill: Congress</a> · <a href="lines.html">The Lines: gerrymandering</a> · <a href="bench.html">The Bench: the Supreme Court</a> · <a href="congress/119.html">The 119th Congress</a> · <a href="congress/120.html">The 120th Congress</a><span' + features.attrs("ask") + '> · <a href="ask.html">Ask the Ledger</a></span></p><p class="plist">'
            + " ".join(f'<a href="presidents/{k}.html">{v["name"]}</a>' for k, v in pres) + '</p></nav>')
 body = features.apply(body.replace('<!--EXPLORE-->', explore))  # shows or hides Ask (features.json)
 open("../american-ledger.html", "w").write(body)

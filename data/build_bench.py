@@ -203,5 +203,10 @@ t.append("""  <nav class="crumbs">The Bench</nav>
 """)
 t.append(FOOT)
 t.append(f'<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>\n<script>window.BENCH={json.dumps(PAGE, separators=(",", ":"))};</script>\n<script src="assets/bench.js"></script>\n</body>\n</html>\n')
-open(os.path.join(ROOT, "bench.html"), "w").write("".join(t))
-print(f"built bench.html: {len(people)} justices, {len(rulings)} rulings")
+import court_pages
+_jl, _rl = court_pages.link_lists(people, rulings)
+_page = "".join(t).replace('<div class="jgrid" id="jGrid"></div>', '<div class="jgrid" id="jGrid"></div>\n    ' + _jl, 1)
+_page = _page.replace('<div class="list" id="rList"></div>', '<div class="list" id="rList"></div>\n    ' + _rl, 1)
+open(os.path.join(ROOT, "bench.html"), "w").write(_page)
+_nj, _nr = court_pages.build(ROOT, people, rulings, head, FOOT, PORTRAIT_SLUG, LEAN_NAMES, TODAY)
+print(f"built bench.html: {len(people)} justices, {len(rulings)} rulings, plus {_nj} justice and {_nr} ruling pages")
