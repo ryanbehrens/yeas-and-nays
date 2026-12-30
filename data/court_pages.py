@@ -82,7 +82,7 @@ def justice_page(p, i, order, rulings, head, foot, pslug, lean_names, today):
     if notes: t.append("".join(f'  <p class="note">{e(x)}</p>\n' for x in notes))
     if mine:
         items = "".join(f'<li><i class="pdot" style="background:{BUCKET_COLOR.get(r["bucket"], "var(--mix)")}"></i><a href="../rulings/{r["id"]}.html">{e(r["title"])}</a> '
-                        f'<span class="pp">{r["date"][:4]}, {e(r["split"])} · {"wrote the opinion" if wrote else "in the majority" if side == "majority" else "dissented"}</span></li>'
+                        f'<span class="cpp">{r["date"][:4]}, {e(r["split"])} · {"wrote the opinion" if wrote else "in the majority" if side == "majority" else "dissented"}</span></li>'
                         for r, side, wrote in mine)
         t.append(f"""  <section id="rulings" class="block">
     <h2>Landmark rulings</h2>

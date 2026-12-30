@@ -59,7 +59,7 @@ def member_html(r, chamber):
     where = "" if chamber == "S" else (" at large" if d in (0, 98, 99) else f" {d}")
     later = ' <span class="later">took office later</span>' if occ >= 2 else ""
     dot = f'<i class="pdot" style="background:{FAMCOLOR.get(fam, "var(--mix)")}"></i>'
-    return f'<li>{dot}{e(nice(r["name"]))} <span class="pp">{e(name)}{"" if chamber == "S" else "," + where}</span>{later}</li>'
+    return f'<li>{dot}{e(nice(r["name"]))} <span class="cpp">{e(name)}{"" if chamber == "S" else "," + where}</span>{later}</li>'
 
 def members_section(n, state_names, members):
     st_rows = []
@@ -75,9 +75,9 @@ def members_section(n, state_names, members):
         for k, (nm, p) in C26.HOUSE_120_DISTRICTS.items():
             st, d = k.split("-"); houses[st].append((0 if d == "AL" else int(d), nm, p))
         for st in sorted(C26.SENATE_120, key=lambda s: state_names.get(s, s)):
-            sen = [f'<li><i class="pdot" style="background:{FAMCOLOR.get(fam[p][1], "var(--mix)")}"></i>{e(nm)} <span class="pp">{fam[p][0]}, {e(status)}</span></li>'
+            sen = [f'<li><i class="pdot" style="background:{FAMCOLOR.get(fam[p][1], "var(--mix)")}"></i>{e(nm)} <span class="cpp">{fam[p][0]}, {e(status)}</span></li>'
                    for nm, p, status in C26.SENATE_120[st]]
-            hou = [f'<li><i class="pdot" style="background:{FAMCOLOR.get(fam[p][1], "var(--mix)")}"></i>{e(nm)} <span class="pp">{fam[p][0]}, {"at large" if d == 0 else d}</span></li>'
+            hou = [f'<li><i class="pdot" style="background:{FAMCOLOR.get(fam[p][1], "var(--mix)")}"></i>{e(nm)} <span class="cpp">{fam[p][0]}, {"at large" if d == 0 else d}</span></li>'
                    for d, nm, p in sorted(houses[st])]
             st_rows.append((st, sen, hou))
     if not st_rows: return ""
