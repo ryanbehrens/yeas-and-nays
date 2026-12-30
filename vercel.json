@@ -18,6 +18,15 @@
           "value": "application/manifest+json"
         }
       ]
+    },
+    {
+      "source": "/american-ledger(.html)?",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
     }
   ],
   "functions": {
