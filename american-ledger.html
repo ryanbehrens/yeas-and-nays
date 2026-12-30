@@ -95,6 +95,7 @@ button{cursor:pointer}
 .sections a,.sections span{font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;padding:6px 12px;border-radius:999px;color:var(--muted);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
 .sections a[aria-current]{background:var(--ink);color:var(--surface)}
 .sections i{font-style:normal;font-size:9.5px;letter-spacing:.06em;border:1px solid var(--line);border-radius:4px;padding:0 4px;color:var(--muted)}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .tagline{font-family:var(--serif);font-style:italic;color:var(--ink-2);font-size:15px}
 .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .seg{display:inline-flex;background:var(--surface-2);border-radius:999px;padding:3px;gap:2px}
@@ -406,6 +407,7 @@ footer a{color:var(--ink-2)}
     </nav>
   </header>
   <div class="topbar">
+    <h1 class="sr-only">Yeas and Nays: the U.S. national debt, presidents, Congress, laws and the Supreme Court from 1776 to today</h1>
     <div class="tagline">How America got here, one vote at a time.</div>
     <div class="controls">
       <div class="seg" id="viewSeg" role="group" aria-label="Money view">
